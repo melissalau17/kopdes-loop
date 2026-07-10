@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Palet: hijau sawah, tanah liat, dan krem kertas — dekat dengan dunia koperasi desa,
+     bukan biru/ungu "startup" generik. Kontras tinggi supaya mudah dibaca pengguna lansia. */
+  --color-bg: #FAF7F0;         /* krem kertas */
+  --color-surface: #FFFFFF;
+  --color-ink: #2B2A26;        /* hampir hitam, hangat */
+  --color-primary: #3F6B4C;    /* hijau sawah tua */
+  --color-primary-light: #E8F0E7;
+  --color-accent: #B8622E;     /* terakota / tanah */
+  --color-warn: #C4471F;
+  --color-border: #E4DFD3;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Ukuran teks dasar dibesarkan sedikit dari default Tailwind agar mudah dibaca di HP */
+html {
+  font-size: 17px;
+}

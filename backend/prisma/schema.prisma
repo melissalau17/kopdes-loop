@@ -1,0 +1,159 @@
+// KopDesa Loop — Database Schema
+// Postgres via Prisma. Keep this file as the single source of truth for the data model.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────────
+// USER — pengurus koperasi (login ke dashboard)
+// ────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String // hashed, never plaintext
+  role      Role     @default(PENGURUS)
+  createdAt DateTime @default(now())
+
+  auditLogs AuditLog[]
+}
+
+enum Role {
+  KETUA
+  PENGURUS
+}
+
+// ────────────────────────────────
+// PRODUCT — barang yang dijual/disimpan koperasi
+// ────────────────────────────────
+model Product {
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  price        Float
+  stock        Int      @default(0)
+  minimumStock Int      @default(5)
+  unit         String   @default("pcs") // sak, kg, liter, pcs, dll
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  transactionItems TransactionItem[]
+  inventoryLogs    InventoryLog[]
+
+  @@index([stock])
+}
+
+// ────────────────────────────────
+// MEMBER — anggota koperasi (juga sumber WhatsApp number utk Hermes)
+// ────────────────────────────────
+model Member {
+  id        String   @id @default(cuid())
+  name      String
+  whatsapp  String   @unique // format E.164, mis. 6281234567890
+  point     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  transactions   Transaction[]
+  aiConversation AIConversation[]
+}
+
+// ────────────────────────────────
+// TRANSACTION — header transaksi (masuk/keluar)
+// ────────────────────────────────
+model Transaction {
+  id        String            @id @default(cuid())
+  memberId  String?
+  member    Member?           @relation(fields: [memberId], references: [id])
+  type      TransactionType   @default(SALE)
+  status    TransactionStatus @default(SUCCESS)
+  total     Float
+  source    Source            @default(DASHBOARD) // DASHBOARD atau WHATSAPP
+  createdAt DateTime          @default(now())
+
+  items TransactionItem[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+enum TransactionType {
+  SALE // penjualan ke anggota
+  RESTOCK // pembelian/penambahan stok dari supplier
+}
+
+enum TransactionStatus {
+  SUCCESS
+  FAILED
+  PENDING
+}
+
+enum Source {
+  DASHBOARD
+  WHATSAPP
+}
+
+// ────────────────────────────────
+// TRANSACTION ITEM — baris item per transaksi
+// ────────────────────────────────
+model TransactionItem {
+  id            String @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product @relation(fields: [productId], references: [id])
+  quantity      Int
+  price         Float // harga satuan saat transaksi terjadi (snapshot)
+}
+
+// ────────────────────────────────
+// INVENTORY LOG — jejak audit setiap perubahan stok
+// ────────────────────────────────
+model InventoryLog {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  beforeStock Int
+  afterStock  Int
+  action      String // "AI_UPDATE", "MANUAL_UPDATE", "SALE", "RESTOCK"
+  source      Source   @default(DASHBOARD)
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ────────────────────────────────
+// AUDIT LOG — jejak aksi penting di sistem (siapa melakukan apa)
+// ────────────────────────────────
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+}
+
+// ────────────────────────────────
+// AI CONVERSATION — histori chat WhatsApp <-> Hermes
+// Diisi oleh service chatbot (dibangun tim lain), dibaca oleh dashboard
+// untuk "Recent Activity" dan audit.
+// ────────────────────────────────
+model AIConversation {
+  id        String   @id @default(cuid())
+  memberId  String?
+  member    Member?  @relation(fields: [memberId], references: [id])
+  intent    String? // CHECK_STOCK, UPDATE_STOCK, CREATE_TRANSACTION, DAILY_SUMMARY, RESTOCK_RECOMMENDATION
+  message   String // pesan masuk dari user
+  response  String? // jawaban Hermes
+  toolUsed  String? // nama tool yang dipanggil, mis. "updateInventory"
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
