@@ -3,10 +3,10 @@ import * as authService from "./auth.service";
 import { ApiError } from "../../middlewares/error.middleware";
 
 export async function registerHandler(req: Request, res: Response) {
-  const { email, password, ...metadata } = req.body ?? {};
-  if (!email || !password) throw new ApiError(400, "email and password are required");
+  const { email, password, name, koperasiRef } = req.body ?? {};
+  if (!email || !password || !name || !koperasiRef) throw new ApiError(400, "Missing required fields");
 
-  const data = await authService.register(email, password, metadata);
+  const data = await authService.createAppUser({ email, password, name, koperasiRef });
   res.status(201).json(data);
 }
 
@@ -17,33 +17,18 @@ export async function loginHandler(req: Request, res: Response) {
   const data = await authService.login(email, password);
   res.json({
     user: data.user,
-    accessToken: data.session?.access_token,
-    refreshToken: data.session?.refresh_token,
-    expiresAt: data.session?.expires_at,
+    accessToken: data.token,
   });
 }
 
 export async function logoutHandler(req: Request, res: Response) {
-  const header = req.headers.authorization;
-  const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
-  if (!token) throw new ApiError(400, "Missing bearer token");
-
-  await authService.logout(token);
   res.status(204).send();
 }
 
 export async function meHandler(req: Request, res: Response) {
-  res.json({ user: req.user });
+  res.json({ user: (req as any).user });
 }
 
 export async function refreshHandler(req: Request, res: Response) {
-  const { refreshToken } = req.body ?? {};
-  if (!refreshToken) throw new ApiError(400, "refreshToken is required");
-
-  const data = await authService.refreshSession(refreshToken);
-  res.json({
-    accessToken: data.session?.access_token,
-    refreshToken: data.session?.refresh_token,
-    expiresAt: data.session?.expires_at,
-  });
+  res.status(400).json({ error: "Refresh not supported" });
 }

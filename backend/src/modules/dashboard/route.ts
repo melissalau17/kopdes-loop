@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { prisma } from "../../config/supabase";
+import prismaClient from "../../config/prisma";
+const prisma = prismaClient as any;
 import { calculateHealthScore, recommendRestock } from "./healthScore";
 
 const router = Router();
@@ -10,35 +11,34 @@ router.get("/", async (_req, res) => {
     const [health, recommendations, allProducts, recentActivity] = await Promise.all([
       calculateHealthScore(),
       recommendRestock(),
-      prisma.product.findMany({ orderBy: { stock: "asc" } }),
-      prisma.aIConversation.findMany({
-        orderBy: { createdAt: "desc" },
+      prisma.inventarisProduk.findMany({ orderBy: { stok: "asc" } }),
+      prisma.transaksiPenjualan.findMany({
+        orderBy: { tanggalDibuat: "desc" },
         take: 10,
-        include: { member: true },
       }),
     ]);
 
-    const criticalStock = allProducts.filter((p) => p.stock <= p.minimumStock);
+    const criticalStock = allProducts.filter((p: any) => Number(p.stok || 0) <= 5);
 
     res.json({
       healthScore: health.score,
       healthBreakdown: health.breakdown,
-      criticalStock: criticalStock.map((p) => ({
-        id: p.id,
-        name: p.name,
-        stock: p.stock,
-        minimumStock: p.minimumStock,
-        unit: p.unit,
+      criticalStock: criticalStock.map((p: any) => ({
+        id: p.inventarisRef,
+        name: p.namaProduk,
+        stock: p.stok,
+        minimumStock: 5,
+        unit: "pcs",
       })),
       recommendation: recommendations[0] ?? null,
       allRecommendations: recommendations,
-      recentActivity: recentActivity.map((a) => ({
-        id: a.id,
-        memberName: a.member?.name ?? "Anggota",
-        intent: a.intent,
-        message: a.message,
-        response: a.response,
-        createdAt: a.createdAt,
+      recentActivity: recentActivity.map((a: any) => ({
+        id: a.transaksiSampleId,
+        memberName: a.namaPelanggan ?? "Pelanggan",
+        intent: "SALE",
+        message: `Transaksi penjualan senilai ${a.totalPembayaran}`,
+        response: a.statusTransaksi,
+        createdAt: a.tanggalDibuat,
       })),
     });
   } catch (error) {

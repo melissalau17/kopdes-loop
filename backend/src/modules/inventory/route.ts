@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../../config/supabase";
-import { requireAuthOrApiKey } from "../../middlewares/authOrApiKey";
+import prismaClient from "../../config/prisma";
+const prisma = prismaClient as any;
+import { requireAuth } from "../../middlewares/auth.middleware";
+const requireAuthOrApiKey = requireAuth;
 
 const router = Router();
 

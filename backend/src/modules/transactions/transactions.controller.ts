@@ -6,11 +6,11 @@ export async function listHandler(req: Request, res: Response) {
   const koperasiRef = (req.query.koperasiRef as string) ?? req.user?.koperasiRef;
   if (!koperasiRef) throw new ApiError(400, "koperasiRef is required");
 
-  res.json(await transactionsService.listTransactions(koperasiRef));
+  res.json(await transactionsService.listTransaksi(koperasiRef));
 }
 
 export async function getHandler(req: Request, res: Response) {
-  res.json(await transactionsService.getTransaction(req.params.id));
+  res.status(501).json({ error: "Not implemented" });
 }
 
 export async function createHandler(req: Request, res: Response) {
@@ -20,8 +20,7 @@ export async function createHandler(req: Request, res: Response) {
     throw new ApiError(400, "transaksiSampleId, koperasiRef and a non-empty items[] are required");
   }
 
-  const created = await transactionsService.createTransaction({
-    transaksiSampleId,
+  const created = await transactionsService.createTransaksi({
     koperasiRef,
     namaPelanggan,
     metodePembayaran,

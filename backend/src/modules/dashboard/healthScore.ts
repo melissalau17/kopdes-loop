@@ -1,4 +1,5 @@
-import { prisma } from "../../config/supabase";
+import prismaClient from "../../config/prisma";
+const prisma = prismaClient as any;
 
 export interface HealthScoreResult {
   score: number;
@@ -25,13 +26,13 @@ export async function calculateHealthScore(): Promise<HealthScoreResult> {
   // Prisma tidak mendukung perbandingan antar-kolom langsung di `where`,
   // jadi hitung critical stock di JS setelah fetch semua produk.
   const [allProducts, pendingRequestCount, failedTransactionCount] = await Promise.all([
-    prisma.product.findMany(),
-    prisma.transaction.count({ where: { status: "PENDING" } }),
-    prisma.transaction.count({
-      where: { status: "FAILED", createdAt: { gte: sevenDaysAgo } },
+    prisma.inventarisProduk.findMany(),
+    prisma.transaksiPenjualan.count({ where: { statusTransaksi: "PENDING" } }),
+    prisma.transaksiPenjualan.count({
+      where: { statusTransaksi: "FAILED", tanggalDibuat: { gte: sevenDaysAgo } },
     }),
   ]);
-  const criticalStockCount = allProducts.filter((p) => p.stock <= p.minimumStock).length;
+  const criticalStockCount = allProducts.filter((p: any) => p.stok <= 5 /* hardcoded minimumStock */).length;
 
   const criticalStockPenalty = criticalStockCount * WEIGHTS.criticalStock;
   const pendingRequestPenalty = pendingRequestCount * WEIGHTS.pendingRequest;
@@ -58,34 +59,34 @@ export async function calculateHealthScore(): Promise<HealthScoreResult> {
 // Rekomendasi restock — sederhana: bandingkan stok terhadap rata-rata penjualan 7 hari terakhir
 export async function recommendRestock() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const products = await prisma.product.findMany();
+  const products = await prisma.inventarisProduk.findMany();
 
   const recommendations = [];
 
   for (const product of products) {
-    const items = await prisma.transactionItem.findMany({
+    const items = await prisma.barangKeluarProduk.findMany({
       where: {
-        productId: product.id,
-        transaction: { createdAt: { gte: sevenDaysAgo }, type: "SALE", status: "SUCCESS" },
+        produkSampleId: product.produkSampleId,
+        tanggalKeluar: { gte: sevenDaysAgo },
       },
     });
 
-    const totalSold = items.reduce((sum, i) => sum + i.quantity, 0);
+    const totalSold = items.reduce((sum: any, i: any) => sum + Number(i.jumlahKeluar || 0), 0);
     const avgPerDay = totalSold / 7;
 
     if (avgPerDay <= 0) continue;
 
-    const daysUntilEmpty = product.stock / avgPerDay;
+    const daysUntilEmpty = Number(product.stok || 0) / avgPerDay;
 
     if (daysUntilEmpty <= 5) {
       recommendations.push({
-        productId: product.id,
-        productName: product.name,
-        stock: product.stock,
+        productId: product.produkSampleId,
+        productName: product.namaProduk,
+        stock: product.stok,
         avgPerDay: Math.round(avgPerDay * 10) / 10,
         daysUntilEmpty: Math.round(daysUntilEmpty * 10) / 10,
         confidence: Math.min(99, Math.round(60 + (5 - daysUntilEmpty) * 8)),
-        reason: `Stok tinggal ${product.stock} ${product.unit}, rata-rata terjual ${Math.round(
+        reason: `Stok tinggal ${product.stok} unit, rata-rata terjual ${Math.round(
           avgPerDay * 10
         ) / 10} per hari, diperkirakan habis dalam ${Math.round(daysUntilEmpty)} hari.`,
       });

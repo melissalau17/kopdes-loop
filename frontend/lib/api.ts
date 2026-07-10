@@ -19,8 +19,17 @@ export async function apiFetch(path: string, options: RequestInit = {}) {
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      clearToken();
+      if (typeof window !== "undefined") {
+        window.location.href = "/login";
+      }
+    }
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ? JSON.stringify(body.error) : `Request gagal (${res.status})`);
+    const errorMessage = body.error 
+      ? (typeof body.error === "string" ? body.error : JSON.stringify(body.error)) 
+      : `Request gagal (${res.status})`;
+    throw new Error(errorMessage);
   }
 
   return res.json();

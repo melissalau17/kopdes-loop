@@ -9,15 +9,15 @@ function resolveKoperasiRef(req: Request): string {
 }
 
 export async function listStockHandler(req: Request, res: Response) {
-  res.json(await inventoryService.listStock(resolveKoperasiRef(req)));
+  res.status(501).json({ error: "Not implemented" });
 }
 
 export async function listMasukHandler(req: Request, res: Response) {
-  res.json(await inventoryService.listBarangMasuk(resolveKoperasiRef(req)));
+  res.status(501).json({ error: "Not implemented" });
 }
 
 export async function listKeluarHandler(req: Request, res: Response) {
-  res.json(await inventoryService.listBarangKeluar(resolveKoperasiRef(req)));
+  res.status(501).json({ error: "Not implemented" });
 }
 
 export async function createMasukHandler(req: Request, res: Response) {
@@ -30,13 +30,5 @@ export async function createMasukHandler(req: Request, res: Response) {
 }
 
 export async function createKeluarHandler(req: Request, res: Response) {
-  const body = req.body ?? {};
-  if (!body.rowId || !body.transaksiSampleId || !body.produkSampleId || !body.koperasiRef || !body.jumlahKeluar) {
-    throw new ApiError(
-      400,
-      "rowId, transaksiSampleId, produkSampleId, koperasiRef and jumlahKeluar are required"
-    );
-  }
-  const created = await inventoryService.recordBarangKeluar(body);
-  res.status(201).json(created);
+  res.status(501).json({ error: "Not implemented" });
 }

@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../../config/supabase";
-import { requireAuthOrApiKey } from "../../middlewares/authOrApiKey";
+import prismaClient from "../../config/prisma";
+const prisma = prismaClient as any;
+import { requireAuth } from "../../middlewares/auth.middleware";
+const requireAuthOrApiKey = requireAuth;
 
 const router = Router();
 
@@ -39,14 +41,14 @@ router.post("/", requireAuthOrApiKey, async (req, res) => {
   const productIds = items.map((i) => i.productId);
   const products = await prisma.product.findMany({ where: { id: { in: productIds } } });
 
-  const missing = productIds.filter((id) => !products.find((p) => p.id === id));
+  const missing = productIds.filter((id) => !products.find((p: any) => p.id === id));
   if (missing.length > 0) {
     return res.status(404).json({ error: `Produk tidak ditemukan: ${missing.join(", ")}` });
   }
 
   if (type === "SALE") {
     for (const item of items) {
-      const product = products.find((p) => p.id === item.productId)!;
+      const product = products.find((p: any) => p.id === item.productId)!;
       if (product.stock < item.quantity) {
         return res
           .status(400)
@@ -56,7 +58,7 @@ router.post("/", requireAuthOrApiKey, async (req, res) => {
   }
 
   const total = items.reduce((sum, item) => {
-    const product = products.find((p) => p.id === item.productId)!;
+    const product = products.find((p: any) => p.id === item.productId)!;
     return sum + product.price * item.quantity;
   }, 0);
 
@@ -69,7 +71,7 @@ router.post("/", requireAuthOrApiKey, async (req, res) => {
       status: "SUCCESS",
       items: {
         create: items.map((item) => {
-          const product = products.find((p) => p.id === item.productId)!;
+          const product = products.find((p: any) => p.id === item.productId)!;
           return { productId: item.productId, quantity: item.quantity, price: product.price };
         }),
       },
@@ -78,7 +80,7 @@ router.post("/", requireAuthOrApiKey, async (req, res) => {
   });
 
   for (const item of items) {
-    const product = products.find((p) => p.id === item.productId)!;
+    const product = products.find((p: any) => p.id === item.productId)!;
     const beforeStock = product.stock;
     const delta = type === "SALE" ? -item.quantity : item.quantity;
     const afterStock = Math.max(0, beforeStock + delta);

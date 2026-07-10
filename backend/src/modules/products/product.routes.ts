@@ -1,24 +1,16 @@
-import { Router, Response, NextFunction } from "express";
-import { AuthedRequest, requireAuth, requireApiKey } from "../../middlewares/auth.middleware";
-import { listProducts } from "./product.service";
+// src/modules/product/product.routes.ts
 
-const router = Router();
+import { Router } from 'express'
+import { productController } from './product.controller'
 
-// Dua pihak boleh baca daftar produk: dashboard pengurus (JWT) atau
-// Hermes (API key + koperasiRef eksplisit di query, karena dia melayani
-// banyak koperasi).
-function requireAuthOrApiKey(req: AuthedRequest, res: Response, next: NextFunction) {
-  const apiKey = req.headers["x-api-key"];
-  if (apiKey && apiKey === process.env.WEBHOOK_SECRET) return next();
-  return requireAuth(req, res, next);
-}
+const router = Router()
 
-router.get("/", requireAuthOrApiKey, async (req: AuthedRequest, res) => {
-  const koperasiRef = req.user?.koperasiRef ?? (req.query.koperasiRef as string);
-  if (!koperasiRef) return res.status(400).json({ error: "koperasiRef wajib diisi" });
+router.get('/', productController.list)                  // GET /api/product?koperasiRef=xxx
+router.get('/low-stock', productController.lowStock)      // GET /api/product/low-stock?threshold=5&koperasiRef=xxx
+router.get('/:id', productController.detail)              // GET /api/product/:id (id = productSampleId)
+router.post('/', productController.create)                // POST /api/product
+router.put('/:id', productController.update)               // PUT /api/product/:id
+router.put('/:id/stock', productController.updateStock)     // PUT /api/product/:id/stock
+router.delete('/:id', productController.remove)            // DELETE /api/product/:id
 
-  const products = await listProducts(koperasiRef);
-  res.json(products);
-});
-
-export default router;
+export default router

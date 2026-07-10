@@ -3,7 +3,8 @@
 // Model Member: id, name, whatsapp (unique), point, createdAt
 // whatsapp dipakai sebagai kunci lookup utama saat pesan WA masuk ke Hermes.
 
-import { prisma } from '../../config/prisma'
+import prismaClient from '../../config/prisma'
+const prisma = prismaClient as any;
 
 interface CreateMemberInput {
   name: string

@@ -1,0 +1,445 @@
+openapi: 3.0.0
+info:
+  title: KopDesa Loop API
+  description: API documentation for KopDesa Loop backend.
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api
+    description: Local development server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Login for Pengurus Koperasi
+      tags:
+        - Auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      name:
+                        type: string
+                      email:
+                        type: string
+                      koperasiRef:
+                        type: string
+        '401':
+          description: Unauthorized
+
+  /koperasi:
+    get:
+      summary: Get list of koperasi
+      tags:
+        - Koperasi
+      security: []
+      responses:
+        '200':
+          description: List of Koperasi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    koperasiRef:
+                      type: string
+                    namaKoperasi:
+                      type: string
+
+  /dashboard:
+    get:
+      summary: Get dashboard summary
+      tags:
+        - Dashboard
+      responses:
+        '200':
+          description: Dashboard data retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  koperasiRef:
+                    type: string
+                  anggota:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  produk:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  aset:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  inventaris:
+                    type: object
+                    properties:
+                      totalStok:
+                        type: integer
+                  transaksiBulanIni:
+                    type: object
+                    properties:
+                      jumlahTransaksi:
+                        type: integer
+                      totalPembayaran:
+                        type: integer
+                  simpanan:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  modal:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                  lowStock:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        inventarisRef:
+                          type: string
+                        namaProduk:
+                          type: string
+                        stok:
+                          type: number
+                  recentTransactions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        transaksiSampleId:
+                          type: string
+                        namaPelanggan:
+                          type: string
+                        totalPembayaran:
+                          type: number
+                        statusTransaksi:
+                          type: string
+                        tanggalDibuat:
+                          type: string
+                          format: date-time
+                        metodePembayaran:
+                          type: string
+                  recentActivity:
+                    type: array
+                    items:
+                      type: object
+
+  /products:
+    get:
+      summary: Get list of products
+      tags:
+        - Products
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    produkSampleId:
+                      type: string
+                    koperasiRef:
+                      type: string
+                    namaProduk:
+                      type: string
+                    kodeBarcode:
+                      type: string
+                    unit:
+                      type: string
+    post:
+      summary: Create a new product
+      tags:
+        - Products
+      responses:
+        '201':
+          description: Product created successfully
+
+  /products/low-stock:
+    get:
+      summary: Get list of low stock products
+      tags:
+        - Products
+      parameters:
+        - in: query
+          name: threshold
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of low stock products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    inventarisRef:
+                      type: string
+                    produkSampleId:
+                      type: string
+                    namaProduk:
+                      type: string
+                    stok:
+                      type: number
+
+  /products/{id}:
+    get:
+      summary: Get a product by ID
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product details
+    put:
+      summary: Update a product
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product updated
+    delete:
+      summary: Delete a product
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Product deleted
+
+  /products/{id}/stock:
+    put:
+      summary: Update product stock
+      tags:
+        - Products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jumlahTersedia:
+                  type: number
+      responses:
+        '200':
+          description: Stock updated
+
+  /inventory/masuk:
+    post:
+      summary: Record incoming inventory (Barang Masuk)
+      tags:
+        - Inventory
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - produkSampleId
+                - jumlahMasuk
+              properties:
+                koperasiRef:
+                  type: string
+                  description: Optional if using bearerAuth (extracted from JWT)
+                produkSampleId:
+                  type: string
+                jumlahMasuk:
+                  type: number
+                hargaBeli:
+                  type: number
+                hargaJual:
+                  type: number
+                keterangan:
+                  type: string
+      responses:
+        '201':
+          description: Inventory record created successfully
+
+  /transactions:
+    get:
+      summary: Get list of transactions
+      tags:
+        - Transactions
+      responses:
+        '200':
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    transaksiSampleId:
+                      type: string
+                    namaPelanggan:
+                      type: string
+                    totalPembayaran:
+                      type: number
+                    statusTransaksi:
+                      type: string
+                    metodePembayaran:
+                      type: string
+                    tanggalDibuat:
+                      type: string
+                      format: date-time
+    post:
+      summary: Create a new transaction (Penjualan)
+      tags:
+        - Transactions
+      security:
+        - bearerAuth: []
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - items
+              properties:
+                koperasiRef:
+                  type: string
+                namaPelanggan:
+                  type: string
+                metodePembayaran:
+                  type: string
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                      - produkSampleId
+                      - jumlahKeluar
+                      - harga
+                    properties:
+                      produkSampleId:
+                        type: string
+                      jumlahKeluar:
+                        type: number
+                      harga:
+                        type: number
+      responses:
+        '201':
+          description: Transaction created successfully
+
+  /whatsapp/log:
+    post:
+      summary: Log WhatsApp conversation from AI (Hermes / n8n)
+      tags:
+        - WhatsApp Integration
+      security:
+        - apiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - koperasiRef
+                - whatsapp
+                - message
+              properties:
+                koperasiRef:
+                  type: string
+                whatsapp:
+                  type: string
+                message:
+                  type: string
+                response:
+                  type: string
+                anggotaRef:
+                  type: string
+                intent:
+                  type: string
+                  enum:
+                    - CHECK_STOCK
+                    - UPDATE_STOCK
+                    - CREATE_TRANSACTION
+                    - DAILY_SUMMARY
+                    - RESTOCK_RECOMMENDATION
+                toolUsed:
+                  type: string
+      responses:
+        '201':
+          description: Log recorded successfully

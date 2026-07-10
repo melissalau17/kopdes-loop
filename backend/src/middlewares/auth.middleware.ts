@@ -16,7 +16,7 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
   try {
     const payload = jwt.verify(
       header.replace("Bearer ", ""),
-      process.env.JWT_SECRET as string
+      (process.env.JWT_SECRET as string) || "default_secret"
     ) as AuthedRequest["user"];
     req.user = payload;
     next();
