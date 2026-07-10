@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { prisma } from "../../config/db";
+import { prisma } from "../../config/supabase";
 
 const router = Router();
 

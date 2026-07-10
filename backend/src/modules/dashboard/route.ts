@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { prisma } from "../../config/db";
+import { prisma } from "../../config/supabase";
 import { calculateHealthScore, recommendRestock } from "./healthScore";
 
 const router = Router();

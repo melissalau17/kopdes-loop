@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { prisma } from "../../config/db";
-import { requireAuth } from "../../middlewares/auth";
+import { prisma } from "../../config/supabase";
+import { requireAuth } from "../../middlewares/error.middleware";
 
 const router = Router();
 
