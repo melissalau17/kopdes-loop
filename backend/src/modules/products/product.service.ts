@@ -5,7 +5,7 @@
 // Jadi tiap ambil/ubah stok, kita query/tulis ke InventarisProduk.
 
 import prismaClient from '../../config/prisma'
-const prisma = prismaClient as any;
+const prisma = prismaClient as any
 
 interface CreateProductInput {
   produkSampleId: string
@@ -24,17 +24,17 @@ interface UpdateProductInput {
 export const produkService = {
   // Ambil semua produk milik satu koperasi, sekalian join info stok dari InventarisProduk
   async getAll(koperasiRef?: string) {
-    return prisma.productKoperasi.findMany({
+    return prisma.produkKoperasi.findMany({
       where: koperasiRef ? { koperasiRef } : undefined,
       orderBy: { dibuatPada: 'desc' },
       include: {
-        inventoryProducts: true, // array, biasanya 1 baris inventaris per produk
+        inventarisProduks: true, // array, biasanya 1 baris inventaris per produk
       },
     })
   },
 
-  // Product dengan stok rendah/habis (butuh threshold manual karena
-  // InventarisProduct tidak punya kolom minimumStock di schema asli)
+  // Produk dengan stok rendah/habis (butuh threshold manual karena
+  // InventarisProduk tidak punya kolom minimumStock di schema asli)
   async getLowStock(threshold = 5, koperasiRef?: string) {
     const inventaris = await prisma.inventarisProduk.findMany({
       where: {
@@ -47,50 +47,50 @@ export const produkService = {
     return inventaris
   },
 
-  async getById(productSampleId: string) {
-    return prisma.productKoperasi.findUnique({
-      where: { productSampleId },
-      include: { inventoryProducts: true },
+  async getById(produkSampleId: string) {
+    return prisma.produkKoperasi.findUnique({
+      where: { produkSampleId },
+      include: { inventarisProduks: true },
     })
   },
 
   async create(data: CreateProductInput) {
-    return prisma.productKoperasi.create({ data })
+    return prisma.produkKoperasi.create({ data })
   },
 
-  async update(productSampleId: string, data: UpdateProductInput) {
-    return prisma.productKoperasi.update({
-      where: { productSampleId },
+  async update(produkSampleId: string, data: UpdateProductInput) {
+    return prisma.produkKoperasi.update({
+      where: { produkSampleId },
       data,
     })
   },
 
-  // Update stok lewat InventarisProduct. Kalau baris inventaris belum ada
-  // untuk product ini, buat baru (upsert).
-  async updateStock(productSampleId: string, koperasiRef: string, newStock: number) {
-    // Cari baris inventaris yang sudah ada untuk product ini
-    const existing = await prisma.inventarisProduct.findFirst({
-      where: { productSampleId },
+  // Update stok lewat InventarisProduk. Kalau baris inventaris belum ada
+  // untuk produk ini, buat baru (upsert).
+  async updateStock(produkSampleId: string, koperasiRef: string, newStock: number) {
+    // Cari baris inventaris yang sudah ada untuk produk ini
+    const existing = await prisma.inventarisProduk.findFirst({
+      where: { produkSampleId },
     })
 
     if (existing) {
-      return prisma.inventarisProduct.update({
+      return prisma.inventarisProduk.update({
         where: { inventarisRef: existing.inventarisRef },
         data: { stok: newStock },
       })
     }
 
-    return prisma.inventarisProduct.create({
+    return prisma.inventarisProduk.create({
       data: {
-        inventarisRef: `INV-${productSampleId}-${Date.now()}`, // generate ref sederhana
-        productSampleId,
+        inventarisRef: `INV-${produkSampleId}-${Date.now()}`, // generate ref sederhana
+        produkSampleId,
         koperasiRef,
         stok: newStock,
       },
     })
   },
 
-  async remove(productSampleId: string) {
-    return prisma.productKoperasi.delete({ where: { productSampleId } })
+  async remove(produkSampleId: string) {
+    return prisma.produkKoperasi.delete({ where: { produkSampleId } })
   },
 }
