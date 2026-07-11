@@ -7,404 +7,411 @@ datasource db {
 }
 
 model AkunBankKoperasi {
-  akunBankRef              String                   @id(map: "pk_akun_bank_koperasi_3314f99b") @map("akun_bank_ref")
+  akunBankRef              String                   @id @map("akun_bank_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  namaRekening             String?                  @map("nama_rekening")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   namaBank                 String?                  @map("nama_bank")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AkunBankKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_akun_bank_koperasi_koperasi_ref_b79a5726")
+  namaRekening             String?                  @map("nama_rekening")
+  nomor_rekening           String?
+  status_akun              String?                  @default("AKTIF")
+  dinonaktifkan_pada       DateTime?                @db.Timestamp(6)
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AkunBankKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_akun_bank_koperasi_koperasi_ref_b79a5726")
 
   @@map("akun_bank_koperasi")
 }
 
 model AnggotaKoperasi {
-  anggotaRef               String                   @id(map: "pk_anggota_koperasi_4fe6109d") @unique(map: "uq_anggota_koperasi_anggota_ref") @map("anggota_ref")
-  koperasiRef              String                   @map("koperasi_ref")
-  nama                     String?
-  nik                      String?
-  kodeWilayah              String?                  @map("kode_wilayah")
-  jenisKelamin             String?                  @map("jenis_kelamin")
-  statusKeanggotaan        String?                  @map("status_keanggotaan")
-  tanggalTerdaftar         DateTime?                @map("tanggal_terdaftar") @db.Date
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  fileKtp                  String?                  @map("file_ktp")
-  statusAkun               String?                  @map("status_akun")
-  pekerjaan                String?
-  referensiWilayah         ReferensiWilayah?        @relation("AnggotaKoperasi_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], onDelete: NoAction, onUpdate: NoAction, map: "fk_anggota_koperasi_kode_wilayah_96a41cef")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AnggotaKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_anggota_koperasi_koperasi_ref_62145b4c")
-  simpananAnggotas         SimpananAnggota[]        @relation("SimpananAnggota_AnggotaKoperasi_anggotaRef")
+  anggotaRef                 String                      @id @map("anggota_ref")
+  kodeWilayah                String?                     @map("kode_wilayah")
+  koperasiRef                String                      @map("koperasi_ref")
+  dibuatPada                 DateTime?                   @map("dibuat_pada")
+  diperbaruiPada             DateTime?                   @map("diperbarui_pada")
+  fileKtp                    String?                     @map("file_ktp")
+  jenisKelamin               String?                     @map("jenis_kelamin")
+  nama                       String?
+  nik                        String?
+  pekerjaan                  String?
+  statusAkun                 String?                     @map("status_akun")
+  statusKeanggotaan          String?                     @map("status_keanggotaan")
+  tanggalTerdaftar           DateTime?                   @map("tanggal_terdaftar")
+  nomor_hp                   String?
+  referensiWilayah           ReferensiWilayah?           @relation("AnggotaKoperasi_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], map: "fk_anggota_koperasi_kode_wilayah_96a41cef")
+  referensiKoperasiWilayah   ReferensiKoperasiWilayah    @relation("AnggotaKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_anggota_koperasi_koperasi_ref_62145b4c")
+  kopdesaloop_anggota_kontak kopdesaloop_anggota_kontak?
+  simpananAnggotas           SimpananAnggota[]           @relation("SimpananAnggota_AnggotaKoperasi_anggotaRef")
 
   @@map("anggota_koperasi")
 }
 
 model AsetKoperasi {
-  asetRef                  String                   @id(map: "pk_aset_koperasi_b272e8a6") @map("aset_ref")
+  asetRef                  String                   @id @map("aset_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  namaAset                 String?                  @map("nama_aset")
-  tipeAset                 String?                  @map("tipe_aset")
-  status                   String?
-  progresPembangunan       Decimal?                 @map("progres_pembangunan") @db.Decimal
-  fotoUtama                String?                  @map("foto_utama")
-  fotoSekunder             String?                  @map("foto_sekunder")
-  dokumenUtama             String?                  @map("dokumen_utama")
-  dokumenSekunder          String?                  @map("dokumen_sekunder")
-  dokumenLainnya           String?                  @map("dokumen_lainnya")
-  luasLahan                Decimal?                 @map("luas_lahan") @db.Decimal
-  panjangLahan             Decimal?                 @map("panjang_lahan") @db.Decimal
-  lebarLahan               Decimal?                 @map("lebar_lahan") @db.Decimal
   aksesJalan               String?                  @map("akses_jalan")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  dokumenLainnya           String?                  @map("dokumen_lainnya")
+  dokumenSekunder          String?                  @map("dokumen_sekunder")
+  dokumenUtama             String?                  @map("dokumen_utama")
+  fotoSekunder             String?                  @map("foto_sekunder")
+  fotoUtama                String?                  @map("foto_utama")
   koordinatDibulatkan      String?                  @map("koordinat_dibulatkan")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AsetKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_aset_koperasi_koperasi_ref_2ff5abd1")
+  lebarLahan               Decimal?                 @map("lebar_lahan")
+  luasLahan                Decimal?                 @map("luas_lahan")
+  namaAset                 String?                  @map("nama_aset")
+  panjangLahan             Decimal?                 @map("panjang_lahan")
+  progresPembangunan       Decimal?                 @map("progres_pembangunan")
+  status                   String?
+  tipeAset                 String?                  @map("tipe_aset")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AsetKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_aset_koperasi_koperasi_ref_2ff5abd1")
 
   @@map("aset_koperasi")
 }
 
 model BarangKeluarProduk {
-  rowId                    Int                      @id(map: "pk_barang_keluar_produk_d5471b08") @map("__row_id")
-  transaksiSampleId        String                   @map("transaksi_sample_id")
-  produkSampleId           String                   @map("produk_sample_id")
   koperasiRef              String                   @map("koperasi_ref")
+  produkSampleId           String                   @map("produk_sample_id")
+  transaksiSampleId        String                   @map("transaksi_sample_id")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  harga                    Decimal?
+  jumlahKeluar             Decimal?                 @map("jumlah_keluar")
   kodeBarcode              String?                  @map("kode_barcode")
-  tanggalKeluar            DateTime?                @map("tanggal_keluar") @db.Timestamp(6)
-  status                   String?
   namaProduk               String?                  @map("nama_produk")
   namaTampilan             String?                  @map("nama_tampilan")
-  jumlahKeluar             Decimal?                 @map("jumlah_keluar") @db.Decimal
-  harga                    Decimal?                 @db.Decimal
-  totalNilai               Decimal?                 @map("total_nilai") @db.Decimal
+  status                   String?
   statusTransaksi          String?                  @map("status_transaksi")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("BarangKeluarProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_barang_keluar_produk_koperasi_ref_6dbc1a6c")
-  produkKoperasi           ProdukKoperasi           @relation("BarangKeluarProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], onDelete: NoAction, onUpdate: NoAction, map: "fk_barang_keluar_produk_produk_sample_id_05348b01")
-  transaksiPenjualan       TransaksiPenjualan       @relation("BarangKeluarProduk_TransaksiPenjualan_transaksiSampleId", fields: [transaksiSampleId], references: [transaksiSampleId], onDelete: NoAction, onUpdate: NoAction, map: "fk_barang_keluar_produk_transaksi_sample_id_05bcac05")
+  tanggalKeluar            DateTime?                @map("tanggal_keluar")
+  totalNilai               Decimal?                 @map("total_nilai")
+  rowId                    Int                      @id @default(autoincrement()) @map("__row_id")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("BarangKeluarProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_barang_keluar_produk_koperasi_ref_6dbc1a6c")
+  produkKoperasi           ProdukKoperasi           @relation("BarangKeluarProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], map: "fk_barang_keluar_produk_produk_sample_id_05348b01")
+  transaksiPenjualan       TransaksiPenjualan       @relation("BarangKeluarProduk_TransaksiPenjualan_transaksiSampleId", fields: [transaksiSampleId], references: [transaksiSampleId], map: "fk_barang_keluar_produk_transaksi_sample_id_05bcac05")
 
   @@map("barang_keluar_produk")
 }
 
 model BarangMasukProduk {
-  barangMasukRef           String                   @id(map: "pk_barang_masuk_produk_018e5056") @map("barang_masuk_ref")
-  produkSampleId           String                   @map("produk_sample_id")
+  barangMasukRef           String                   @id @map("barang_masuk_ref")
   koperasiRef              String                   @map("koperasi_ref")
+  produkSampleId           String                   @map("produk_sample_id")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  hargaBeli                Decimal?                 @map("harga_beli")
+  hargaJual                Decimal?                 @map("harga_jual")
+  jumlahMasuk              Decimal?                 @map("jumlah_masuk")
+  jumlahTersedia           Decimal?                 @map("jumlah_tersedia")
+  keterangan               String?
   kodeBarcode              String?                  @map("kode_barcode")
   namaProduk               String?                  @map("nama_produk")
   namaTampilan             String?                  @map("nama_tampilan")
-  jumlahMasuk              Decimal?                 @map("jumlah_masuk") @db.Decimal
-  jumlahTersedia           Decimal?                 @map("jumlah_tersedia") @db.Decimal
-  hargaBeli                Decimal?                 @map("harga_beli") @db.Decimal
-  hargaJual                Decimal?                 @map("harga_jual") @db.Decimal
-  totalBiaya               Decimal?                 @map("total_biaya") @db.Decimal
-  keterangan               String?
   status                   String?
-  tanggalMasuk             DateTime?                @map("tanggal_masuk") @db.Timestamp(6)
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("BarangMasukProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_barang_masuk_produk_koperasi_ref_fbd3b8a5")
-  produkKoperasi           ProdukKoperasi           @relation("BarangMasukProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], onDelete: NoAction, onUpdate: NoAction, map: "fk_barang_masuk_produk_produk_sample_id_491ee0a5")
+  tanggalMasuk             DateTime?                @map("tanggal_masuk")
+  totalBiaya               Decimal?                 @map("total_biaya")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("BarangMasukProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_barang_masuk_produk_koperasi_ref_fbd3b8a5")
+  produkKoperasi           ProdukKoperasi           @relation("BarangMasukProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], map: "fk_barang_masuk_produk_produk_sample_id_491ee0a5")
 
   @@map("barang_masuk_produk")
 }
 
 model DokumenKoperasi {
-  dokumenRef               String                   @id(map: "pk_dokumen_koperasi_f5f81f61") @map("dokumen_ref")
-  koperasiRef              String                   @map("koperasi_ref")
+  dokumenRef               String                   @id @map("dokumen_ref")
   jenisDokumenRef          String                   @map("jenis_dokumen_ref")
-  nomor                    String?
-  tanggalBerlaku           DateTime?                @map("tanggal_berlaku") @db.Date
-  tanggalKadaluarsa        DateTime?                @map("tanggal_kadaluarsa") @db.Date
+  koperasiRef              String                   @map("koperasi_ref")
   alamatPadaDokumen        String?                  @map("alamat_pada_dokumen")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  nomor                    String?
+  tanggalBerlaku           DateTime?                @map("tanggal_berlaku")
+  tanggalKadaluarsa        DateTime?                @map("tanggal_kadaluarsa")
   unggahanDokumen          String?                  @map("unggahan_dokumen")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiDokumenKoperasi ReferensiDokumenKoperasi @relation("DokumenKoperasi_ReferensiDokumenKoperasi_jenisDokumenRef", fields: [jenisDokumenRef], references: [jenisDokumenRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_dokumen_koperasi_jenis_dokumen_ref_5df8ee5b")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("DokumenKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_dokumen_koperasi_koperasi_ref_22ac9c60")
+  referensiDokumenKoperasi ReferensiDokumenKoperasi @relation("DokumenKoperasi_ReferensiDokumenKoperasi_jenisDokumenRef", fields: [jenisDokumenRef], references: [jenisDokumenRef], map: "fk_dokumen_koperasi_jenis_dokumen_ref_5df8ee5b")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("DokumenKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_dokumen_koperasi_koperasi_ref_22ac9c60")
 
   @@map("dokumen_koperasi")
 }
 
 model GeraiKoperasi {
-  geraiRef                   String                   @id(map: "pk_gerai_koperasi_2aac4c3c") @map("gerai_ref")
-  koperasiRef                String                   @map("koperasi_ref")
+  geraiRef                   String                   @id @map("gerai_ref")
   jenisGeraiRef              String                   @map("jenis_gerai_ref")
-  statusGerai                String?                  @map("status_gerai")
-  fotoGerai                  String?                  @map("foto_gerai")
-  pengisi                    String?
+  koperasiRef                String                   @map("koperasi_ref")
   aksesInternet              String?                  @map("akses_internet")
   aksesListrik               String?                  @map("akses_listrik")
+  dibuatPada                 DateTime?                @map("dibuat_pada")
+  diperbaruiPada             DateTime?                @map("diperbarui_pada")
+  fotoGerai                  String?                  @map("foto_gerai")
+  jenisBangunan              String?                  @map("jenis_bangunan")
+  koordinatDibulatkan        String?                  @map("koordinat_dibulatkan")
+  pengisi                    String?
+  statusGerai                String?                  @map("status_gerai")
   statusKepemilikanAsetGerai String?                  @map("status_kepemilikan_aset_gerai")
   statusPemanfaatanAsetGerai String?                  @map("status_pemanfaatan_aset_gerai")
   sumberAirBersih            String?                  @map("sumber_air_bersih")
-  jenisBangunan              String?                  @map("jenis_bangunan")
-  koordinatDibulatkan        String?                  @map("koordinat_dibulatkan")
-  dibuatPada                 DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada             DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiGeraiKoperasi     ReferensiGeraiKoperasi   @relation("GeraiKoperasi_ReferensiGeraiKoperasi_jenisGeraiRef", fields: [jenisGeraiRef], references: [jenisGeraiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_gerai_koperasi_jenis_gerai_ref_57ac7e95")
-  referensiKoperasiWilayah   ReferensiKoperasiWilayah @relation("GeraiKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_gerai_koperasi_koperasi_ref_9ea0835d")
+  referensiGeraiKoperasi     ReferensiGeraiKoperasi   @relation("GeraiKoperasi_ReferensiGeraiKoperasi_jenisGeraiRef", fields: [jenisGeraiRef], references: [jenisGeraiRef], map: "fk_gerai_koperasi_jenis_gerai_ref_57ac7e95")
+  referensiKoperasiWilayah   ReferensiKoperasiWilayah @relation("GeraiKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_gerai_koperasi_koperasi_ref_9ea0835d")
 
   @@map("gerai_koperasi")
 }
 
 model InventarisProduk {
-  inventarisRef            String                   @id(map: "pk_inventaris_produk_5920d0e6") @map("inventaris_ref")
-  produkSampleId           String                   @map("produk_sample_id")
+  inventarisRef            String                   @id @map("inventaris_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  namaProduk               String?                  @map("nama_produk")
-  stok                     Decimal?                 @db.Decimal
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
+  produkSampleId           String                   @map("produk_sample_id")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   kodeBarcode              String?                  @map("kode_barcode")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("InventarisProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_inventaris_produk_koperasi_ref_934f6014")
-  produkKoperasi           ProdukKoperasi           @relation("InventarisProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], onDelete: NoAction, onUpdate: NoAction, map: "fk_inventaris_produk_produk_sample_id_e49cff5a")
+  namaProduk               String?                  @map("nama_produk")
+  stok                     Decimal?
+  status_inventaris        String?                  @default("AKTIF")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("InventarisProduk_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_inventaris_produk_koperasi_ref_934f6014")
+  produkKoperasi           ProdukKoperasi           @relation("InventarisProduk_ProdukKoperasi_produkSampleId", fields: [produkSampleId], references: [produkSampleId], map: "fk_inventaris_produk_produk_sample_id_e49cff5a")
 
   @@map("inventaris_produk")
 }
 
 model KaryawanKoperasi {
-  karyawanRef              String                   @id(map: "pk_karyawan_koperasi_bffc535e") @map("karyawan_ref")
+  karyawanRef              String                   @id @map("karyawan_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  nama                     String?
-  jabatan                  String?
-  nomorHpKaryawan          String?                  @map("nomor_hp_karyawan")
-  jenisKelamin             String?                  @map("jenis_kelamin")
-  nik                      String?
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   email                    String?
+  jabatan                  String?
+  jenisKelamin             String?                  @map("jenis_kelamin")
+  nama                     String?
+  nik                      String?
+  nomorHpKaryawan          String?                  @map("nomor_hp_karyawan")
   statusKaryawan           String?                  @map("status_karyawan")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("KaryawanKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_karyawan_koperasi_koperasi_ref_4e47588f")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("KaryawanKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_karyawan_koperasi_koperasi_ref_4e47588f")
 
   @@map("karyawan_koperasi")
 }
 
 model KbliKoperasi {
-  rowId                    Int                      @id(map: "pk_kbli_koperasi_55bee0fc") @map("__row_id")
   koperasiRef              String                   @map("koperasi_ref")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   kodeKbli                 String?                  @map("kode_kbli")
   namaKbli                 String?                  @map("nama_kbli")
+  tahunKbli                Int?                     @map("tahun_kbli")
   tipeIzinUsaha            String?                  @map("tipe_izin_usaha")
-  tahunKbli                Int?                     @map("tahun_kbli") @db.SmallInt
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("KbliKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_kbli_koperasi_koperasi_ref_659f6886")
+  rowId                    Int                      @id @map("__row_id")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("KbliKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_kbli_koperasi_koperasi_ref_659f6886")
 
   @@map("kbli_koperasi")
 }
 
 model ModalKoperasi {
-  modalRef                 String                   @id(map: "pk_modal_koperasi_a1180c73") @map("modal_ref")
+  modalRef                 String                   @id @map("modal_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  nomorPerjanjian          String?                  @map("nomor_perjanjian")
-  tipeSumber               String?                  @map("tipe_sumber")
-  namaSumber               String?                  @map("nama_sumber")
-  tipeModal                String?                  @map("tipe_modal")
-  jumlah                   Decimal?                 @db.Decimal
-  tanggalDiterima          DateTime?                @map("tanggal_diterima") @db.Date
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   filePerjanjian           String?                  @map("file_perjanjian")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ModalKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_modal_koperasi_koperasi_ref_1bb5cd3d")
+  jumlah                   Decimal?
+  namaSumber               String?                  @map("nama_sumber")
+  nomorPerjanjian          String?                  @map("nomor_perjanjian")
+  tanggalDiterima          DateTime?                @map("tanggal_diterima")
+  tipeModal                String?                  @map("tipe_modal")
+  tipeSumber               String?                  @map("tipe_sumber")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ModalKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_modal_koperasi_koperasi_ref_1bb5cd3d")
 
   @@map("modal_koperasi")
 }
 
 model PengajuanDomain {
-  domainRef                String                   @id(map: "pk_pengajuan_domain_6763303c") @map("domain_ref")
+  domainRef                String                   @id @map("domain_ref")
   koperasiRef              String                   @map("koperasi_ref")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   domainKoperasi           String?                  @map("domain_koperasi")
-  statusVerifikasi         String?                  @map("status_verifikasi")
   statusDomain             String?                  @map("status_domain")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanDomain_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_pengajuan_domain_koperasi_ref_980169cd")
+  statusVerifikasi         String?                  @map("status_verifikasi")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanDomain_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_pengajuan_domain_koperasi_ref_980169cd")
 
   @@map("pengajuan_domain")
 }
 
 model PengajuanKemitraan {
-  pengajuanKemitraanRef    String                   @id(map: "pk_pengajuan_kemitraan_625d306d") @map("pengajuan_kemitraan_ref")
+  pengajuanKemitraanRef    String                   @id @map("pengajuan_kemitraan_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  nik                      String?
-  penanggungJawab          String?                  @map("penanggung_jawab")
-  nomorPenanggungJawab     String?                  @map("nomor_penanggung_jawab")
-  statusPermohonan         String?                  @map("status_permohonan")
   bisnisKemitraan          String?                  @map("bisnis_kemitraan")
-  paketKemitraan           String?                  @map("paket_kemitraan")
+  catatan                  String?
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   formulirPermohonan       String?                  @map("formulir_permohonan")
   ktpPenanggungJawab       String?                  @map("ktp_penanggung_jawab")
+  nik                      String?
+  nomorPenanggungJawab     String?                  @map("nomor_penanggung_jawab")
+  paketKemitraan           String?                  @map("paket_kemitraan")
+  penanggungJawab          String?                  @map("penanggung_jawab")
+  statusPermohonan         String?                  @map("status_permohonan")
   tipeKemitraan            String?                  @map("tipe_kemitraan")
-  catatan                  String?
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanKemitraan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_pengajuan_kemitraan_koperasi_ref_33626c2e")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanKemitraan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_pengajuan_kemitraan_koperasi_ref_33626c2e")
 
   @@map("pengajuan_kemitraan")
 }
 
 model PengajuanPembiayaan {
-  pengajuanPembiayaanRef       String                   @id(map: "pk_pengajuan_pembiayaan_28483833") @map("pengajuan_pembiayaan_ref")
+  pengajuanPembiayaanRef       String                   @id @map("pengajuan_pembiayaan_ref")
   koperasiRef                  String                   @map("koperasi_ref")
-  nik                          String?
-  penanggungJawab              String?                  @map("penanggung_jawab")
-  nomorPenanggungJawab         String?                  @map("nomor_penanggung_jawab")
-  statusPermohonan             String?                  @map("status_permohonan")
+  dibuatPada                   DateTime?                @map("dibuat_pada")
+  diperbaruiPada               DateTime?                @map("diperbarui_pada")
   formulirPermohonanPembiayaan String?                  @map("formulir_permohonan_pembiayaan")
-  nominalPermohonan            Float?                   @map("nominal_permohonan") @db.Real
+  nik                          String?
+  nominalPermohonan            Float?                   @map("nominal_permohonan")
+  nomorPenanggungJawab         String?                  @map("nomor_penanggung_jawab")
+  penanggungJawab              String?                  @map("penanggung_jawab")
+  statusPermohonan             String?                  @map("status_permohonan")
   tenor                        Int?
   tujuanPermohonan             String?                  @map("tujuan_permohonan")
-  dibuatPada                   DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada               DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah     ReferensiKoperasiWilayah @relation("PengajuanPembiayaan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_pengajuan_pembiayaan_koperasi_ref_cb273759")
+  referensiKoperasiWilayah     ReferensiKoperasiWilayah @relation("PengajuanPembiayaan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_pengajuan_pembiayaan_koperasi_ref_cb273759")
 
   @@map("pengajuan_pembiayaan")
 }
 
 model PengajuanRekeningBank {
-  pengajuanRekeningRef     String                   @id(map: "pk_pengajuan_rekening_bank_93255ee4") @map("pengajuan_rekening_ref")
+  pengajuanRekeningRef     String                   @id @map("pengajuan_rekening_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  nik                      String?
-  penanggungJawab          String?                  @map("penanggung_jawab")
-  nomorPenanggungJawab     String?                  @map("nomor_penanggung_jawab")
-  status                   String?
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   kodeBank                 String?                  @map("kode_bank")
   namaBank                 String?                  @map("nama_bank")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanRekeningBank_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_pengajuan_rekening_bank_koperasi_ref_fd7eef0a")
+  nik                      String?
+  nomorPenanggungJawab     String?                  @map("nomor_penanggung_jawab")
+  penanggungJawab          String?                  @map("penanggung_jawab")
+  status                   String?
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengajuanRekeningBank_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_pengajuan_rekening_bank_koperasi_ref_fd7eef0a")
 
   @@map("pengajuan_rekening_bank")
 }
 
 model PengurusKoperasi {
-  pengurusRef              String                   @id(map: "pk_pengurus_koperasi_5b9a4e2c") @map("pengurus_ref")
+  pengurusRef              String                   @id @map("pengurus_ref")
   koperasiRef              String                   @map("koperasi_ref")
-  nama                     String?
-  jabatan                  String?
-  status                   String?
-  noHp                     String?                  @map("no_hp")
-  nik                      String?
-  jenisKelamin             String?                  @map("jenis_kelamin")
-  fotoProfil               String?                  @map("foto_profil")
-  email                    String?
   alamat                   String?
-  kodePos                  String?                  @map("kode_pos")
-  tanggalLahir             String?                  @map("tanggal_lahir")
-  statusPendidikan         String?                  @map("status_pendidikan")
-  periodeMulai             String?                  @map("periode_mulai")
-  periodeSelesai           DateTime?                @map("periode_selesai") @db.Date
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  email                    String?
   fileKtp                  String?                  @map("file_ktp")
+  fotoProfil               String?                  @map("foto_profil")
+  jabatan                  String?
+  jenisKelamin             String?                  @map("jenis_kelamin")
+  kodePos                  String?                  @map("kode_pos")
+  nama                     String?
+  nik                      String?
+  noHp                     String?                  @map("no_hp")
+  periodeMulai             String?                  @map("periode_mulai")
+  periodeSelesai           DateTime?                @map("periode_selesai")
+  status                   String?
+  statusPendidikan         String?                  @map("status_pendidikan")
   sumberData               String?                  @map("sumber_data")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengurusKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_pengurus_koperasi_koperasi_ref_762eb9ec")
+  tanggalLahir             String?                  @map("tanggal_lahir")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("PengurusKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_pengurus_koperasi_koperasi_ref_762eb9ec")
 
   @@map("pengurus_koperasi")
 }
 
 model ProdukKoperasi {
-  produkSampleId           String                   @id(map: "pk_produk_koperasi_4e63ea77") @map("produk_sample_id")
+  produkSampleId           String                   @id @map("produk_sample_id")
   koperasiRef              String                   @map("koperasi_ref")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   kodeBarcode              String?                  @map("kode_barcode")
   namaProduk               String?                  @map("nama_produk")
   unit                     String?
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
+  status_produk            String?                  @default("AKTIF")
   barangKeluarProduks      BarangKeluarProduk[]     @relation("BarangKeluarProduk_ProdukKoperasi_produkSampleId")
   barangMasukProduks       BarangMasukProduk[]      @relation("BarangMasukProduk_ProdukKoperasi_produkSampleId")
   inventarisProduks        InventarisProduk[]       @relation("InventarisProduk_ProdukKoperasi_produkSampleId")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ProdukKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_produk_koperasi_koperasi_ref_5e27414b")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ProdukKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_produk_koperasi_koperasi_ref_5e27414b")
 
   @@map("produk_koperasi")
 }
 
 model ProfilKoperasi {
-  koperasiRef              String                   @id(map: "pk_profil_koperasi_26375302") @map("koperasi_ref")
-  namaKoperasi             String?                  @map("nama_koperasi")
-  statusRegistrasi         String?                  @map("status_registrasi")
-  bentukKoperasi           String?                  @map("bentuk_koperasi")
-  kategoriUsaha            String?                  @map("kategori_usaha")
-  nikKoperasi              String?                  @map("nik_koperasi")
+  koperasiRef              String                   @id @map("koperasi_ref")
   alamatLengkap            String?                  @map("alamat_lengkap")
+  bentukKoperasi           String?                  @map("bentuk_koperasi")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
+  kategoriUsaha            String?                  @map("kategori_usaha")
   kodePos                  String?                  @map("kode_pos")
   koordinatDibulatkan      String?                  @map("koordinat_dibulatkan")
+  metodePengisian          String?                  @map("metode_pengisian")
   modalAwal                String?                  @map("modal_awal")
+  namaKoperasi             String?                  @map("nama_koperasi")
+  nikKoperasi              String?                  @map("nik_koperasi")
+  polaPengelolaan          String?                  @map("pola_pengelolaan")
+  statusRegistrasi         String?                  @map("status_registrasi")
   sumberPersetujuan        String?                  @map("sumber_persetujuan")
   tentangKoperasi          String?                  @map("tentang_koperasi")
-  polaPengelolaan          String?                  @map("pola_pengelolaan")
-  metodePengisian          String?                  @map("metode_pengisian")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ProfilKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_profil_koperasi_koperasi_ref_2fda584b")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("ProfilKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_profil_koperasi_koperasi_ref_2fda584b")
 
   @@map("profil_koperasi")
 }
 
 model RatKoperasi {
-  ratSampleId              String                   @id(map: "pk_rat_koperasi_6272548f") @map("rat_sample_id")
+  ratSampleId              String                   @id @map("rat_sample_id")
   koperasiRef              String                   @map("koperasi_ref")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   jenisSektorKoperasi      String?                  @map("jenis_sektor_koperasi")
-  urutanRat                String?                  @map("urutan_rat")
-  tahunBuku                Int?                     @map("tahun_buku") @db.SmallInt
-  tahunRencanaKerja        Int?                     @map("tahun_rencana_kerja") @db.SmallInt
-  tahunRencanaAnggaran     Int?                     @map("tahun_rencana_anggaran") @db.SmallInt
-  tanggalRat               DateTime?                @map("tanggal_rat") @db.Date
   jumlahPesertaRat         Int?                     @map("jumlah_peserta_rat")
+  laporanHasilUsaha        String?                  @map("laporan_hasil_usaha")
+  laporanPosisiKeuangan    String?                  @map("laporan_posisi_keuangan")
+  rapbHasilUsaha           String?                  @map("rapb_hasil_usaha")
+  rapbPosisiKeuangan       String?                  @map("rapb_posisi_keuangan")
   statusRat                String?                  @map("status_rat")
   tahapRat                 String?                  @map("tahap_rat")
-  laporanPosisiKeuangan    String?                  @map("laporan_posisi_keuangan")
-  laporanHasilUsaha        String?                  @map("laporan_hasil_usaha")
-  rapbPosisiKeuangan       String?                  @map("rapb_posisi_keuangan")
-  rapbHasilUsaha           String?                  @map("rapb_hasil_usaha")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("RatKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_rat_koperasi_koperasi_ref_7258ec7e")
+  tahunBuku                Int?                     @map("tahun_buku")
+  tahunRencanaAnggaran     Int?                     @map("tahun_rencana_anggaran")
+  tahunRencanaKerja        Int?                     @map("tahun_rencana_kerja")
+  tanggalRat               DateTime?                @map("tanggal_rat")
+  urutanRat                String?                  @map("urutan_rat")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("RatKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_rat_koperasi_koperasi_ref_7258ec7e")
 
   @@map("rat_koperasi")
 }
 
 model ReferensiDokumenKoperasi {
-  jenisDokumenRef  String            @id(map: "pk_referensi_dokumen_koperasi_4ea58f34") @map("jenis_dokumen_ref")
+  jenisDokumenRef  String            @id @map("jenis_dokumen_ref")
+  dibuatPada       DateTime?         @map("dibuat_pada")
+  diperbaruiPada   DateTime?         @map("diperbarui_pada")
   namaDokumen      String?           @map("nama_dokumen")
-  dibuatPada       DateTime?         @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada   DateTime?         @map("diperbarui_pada") @db.Timestamp(6)
   dokumenKoperasis DokumenKoperasi[] @relation("DokumenKoperasi_ReferensiDokumenKoperasi_jenisDokumenRef")
 
   @@map("referensi_dokumen_koperasi")
 }
 
 model ReferensiGeraiKoperasi {
-  jenisGeraiRef  String          @id(map: "pk_referensi_gerai_koperasi_e9d11ded") @map("jenis_gerai_ref")
+  jenisGeraiRef  String          @id @map("jenis_gerai_ref")
+  dibuatPada     DateTime?       @map("dibuat_pada")
+  diperbaruiPada DateTime?       @map("diperbarui_pada")
   namaJenisGerai String?         @map("nama_jenis_gerai")
-  dibuatPada     DateTime?       @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada DateTime?       @map("diperbarui_pada") @db.Timestamp(6)
   geraiKoperasis GeraiKoperasi[] @relation("GeraiKoperasi_ReferensiGeraiKoperasi_jenisGeraiRef")
 
   @@map("referensi_gerai_koperasi")
 }
 
 model ReferensiKomoditasDesa {
-  komoditasRef      String           @id(map: "pk_referensi_komoditas_desa_fdbdbdd4") @map("komoditas_ref")
+  komoditasRef      String           @id @map("komoditas_ref")
   kodeWilayah       String           @map("kode_wilayah")
-  namaKomoditas     String?          @map("nama_komoditas")
+  dibuatPada        DateTime?        @map("dibuat_pada")
+  diperbaruiPada    DateTime?        @map("diperbarui_pada")
+  jumlahSdmTerlibat Float?           @map("jumlah_sdm_terlibat")
   luasArea          String?          @map("luas_area")
-  volume            String?
-  jumlahSdmTerlibat Float?           @map("jumlah_sdm_terlibat") @db.Real
+  namaKomoditas     String?          @map("nama_komoditas")
   nilaiPotensiDesa  BigInt?          @map("nilai_potensi_desa")
-  dibuatPada        DateTime?        @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada    DateTime?        @map("diperbarui_pada") @db.Timestamp(6)
-  referensiWilayah  ReferensiWilayah @relation("ReferensiKomoditasDesa_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], onDelete: NoAction, onUpdate: NoAction, map: "fk_referensi_komoditas_desa_kode_wilayah_ba3b0dad")
+  volume            String?
+  referensiWilayah  ReferensiWilayah @relation("ReferensiKomoditasDesa_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], map: "fk_referensi_komoditas_desa_kode_wilayah_ba3b0dad")
 
   @@map("referensi_komoditas_desa")
 }
 
 model ReferensiKoperasiWilayah {
-  koperasiRef            String                  @id(map: "pk_referensi_koperasi_aktif_778fe8ef") @map("koperasi_ref")
+  koperasiRef            String                  @id @map("koperasi_ref")
   kodeWilayah            String?                 @map("kode_wilayah")
-  dibuatPada             DateTime?               @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada         DateTime?               @map("diperbarui_pada") @db.Timestamp(6)
+  dibuatPada             DateTime?               @map("dibuat_pada")
+  diperbaruiPada         DateTime?               @map("diperbarui_pada")
   akunBankKoperasis      AkunBankKoperasi[]      @relation("AkunBankKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   anggotaKoperasis       AnggotaKoperasi[]       @relation("AnggotaKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   asetKoperasis          AsetKoperasi[]          @relation("AsetKoperasi_ReferensiKoperasiWilayah_koperasiRef")
@@ -415,6 +422,7 @@ model ReferensiKoperasiWilayah {
   inventarisProduks      InventarisProduk[]      @relation("InventarisProduk_ReferensiKoperasiWilayah_koperasiRef")
   karyawanKoperasis      KaryawanKoperasi[]      @relation("KaryawanKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   kbliKoperasis          KbliKoperasi[]          @relation("KbliKoperasi_ReferensiKoperasiWilayah_koperasiRef")
+  kopdesaloop_app_user   kopdesaloop_app_user[]
   modalKoperasis         ModalKoperasi[]         @relation("ModalKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   pengajuanDomains       PengajuanDomain[]       @relation("PengajuanDomain_ReferensiKoperasiWilayah_koperasiRef")
   pengajuanKemitraans    PengajuanKemitraan[]    @relation("PengajuanKemitraan_ReferensiKoperasiWilayah_koperasiRef")
@@ -424,7 +432,7 @@ model ReferensiKoperasiWilayah {
   produkKoperasis        ProdukKoperasi[]        @relation("ProdukKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   profilKoperasis        ProfilKoperasi?         @relation("ProfilKoperasi_ReferensiKoperasiWilayah_koperasiRef")
   ratKoperasis           RatKoperasi[]           @relation("RatKoperasi_ReferensiKoperasiWilayah_koperasiRef")
-  referensiWilayah       ReferensiWilayah?       @relation("ReferensiKoperasiWilayah_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], onDelete: NoAction, onUpdate: NoAction, map: "fk_referensi_koperasi_aktif_kode_wilayah_93c6fdcd")
+  referensiWilayah       ReferensiWilayah?       @relation("ReferensiKoperasiWilayah_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], map: "fk_referensi_koperasi_aktif_kode_wilayah_93c6fdcd")
   simpananAnggotas       SimpananAnggota[]       @relation("SimpananAnggota_ReferensiKoperasiWilayah_koperasiRef")
   transaksiPenjualans    TransaksiPenjualan[]    @relation("TransaksiPenjualan_ReferensiKoperasiWilayah_koperasiRef")
 
@@ -432,28 +440,28 @@ model ReferensiKoperasiWilayah {
 }
 
 model ReferensiProfilDesa {
-  kodeWilayah       String           @id(map: "pk_referensi_profil_desa_ed7fcc83") @map("kode_wilayah")
-  tahunPopulasi     Int?             @map("tahun_populasi")
-  totalPenduduk     Int?             @map("total_penduduk")
+  kodeWilayah       String           @id @map("kode_wilayah")
+  anggaranDanaDesa  Decimal?         @map("anggaran_dana_desa")
+  dibuatPada        DateTime?        @map("dibuat_pada")
+  diperbaruiPada    DateTime?        @map("diperbarui_pada")
   pendudukLakiLaki  Int?             @map("penduduk_laki_laki")
   pendudukPerempuan Int?             @map("penduduk_perempuan")
   tahunPendanaan    Int?             @map("tahun_pendanaan")
-  anggaranDanaDesa  Decimal?         @map("anggaran_dana_desa") @db.Decimal
-  dibuatPada        DateTime?        @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada    DateTime?        @map("diperbarui_pada") @db.Timestamp(6)
-  referensiWilayah  ReferensiWilayah @relation("ReferensiProfilDesa_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], onDelete: NoAction, onUpdate: NoAction, map: "fk_referensi_profil_desa_kode_wilayah_c5f8bf81")
+  tahunPopulasi     Int?             @map("tahun_populasi")
+  totalPenduduk     Int?             @map("total_penduduk")
+  referensiWilayah  ReferensiWilayah @relation("ReferensiProfilDesa_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], map: "fk_referensi_profil_desa_kode_wilayah_c5f8bf81")
 
   @@map("referensi_profil_desa")
 }
 
 model ReferensiWilayah {
-  provinsi                  String?
+  kodeWilayah               String                     @id @map("kode_wilayah")
+  desaKelurahan             String?                    @map("desa_kelurahan")
+  dibuatPada                DateTime?                  @map("dibuat_pada")
+  diperbaruiPada            DateTime?                  @map("diperbarui_pada")
   kabKota                   String?                    @map("kab_kota")
   kecamatan                 String?
-  desaKelurahan             String?                    @map("desa_kelurahan")
-  kodeWilayah               String                     @id(map: "pk_referensi_wilayah_57bb55d7") @map("kode_wilayah")
-  dibuatPada                DateTime?                  @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada            DateTime?                  @map("diperbarui_pada") @db.Timestamp(6)
+  provinsi                  String?
   anggotaKoperasis          AnggotaKoperasi[]          @relation("AnggotaKoperasi_ReferensiWilayah_kodeWilayah")
   referensiKomoditasDesas   ReferensiKomoditasDesa[]   @relation("ReferensiKomoditasDesa_ReferensiWilayah_kodeWilayah")
   referensiKoperasiWilayahs ReferensiKoperasiWilayah[] @relation("ReferensiKoperasiWilayah_ReferensiWilayah_kodeWilayah")
@@ -463,32 +471,121 @@ model ReferensiWilayah {
 }
 
 model SimpananAnggota {
-  simpananRef              String                   @id(map: "pk_simpanan_anggota_a226bf54") @map("simpanan_ref")
-  koperasiRef              String                   @map("koperasi_ref")
+  simpananRef              String                   @id @map("simpanan_ref")
   anggotaRef               String                   @map("anggota_ref")
+  koperasiRef              String                   @map("koperasi_ref")
+  dibayarPada              DateTime?                @map("dibayar_pada")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  jumlahSimpanan           Decimal?                 @map("jumlah_simpanan")
   periodePembayaran        String?                  @map("periode_pembayaran")
-  jumlahSimpanan           Decimal?                 @map("jumlah_simpanan") @db.Decimal
   status                   String?
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  dibayarPada              DateTime?                @map("dibayar_pada") @db.Timestamp(6)
   anggotaKoperasi          AnggotaKoperasi          @relation("SimpananAnggota_AnggotaKoperasi_anggotaRef", fields: [anggotaRef], references: [anggotaRef], map: "fk_simpanan_anggota_anggota_koperasi")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("SimpananAnggota_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_simpanan_anggota_koperasi_ref_c7fd2f70")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("SimpananAnggota_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_simpanan_anggota_koperasi_ref_c7fd2f70")
 
   @@map("simpanan_anggota")
 }
 
 model TransaksiPenjualan {
-  transaksiSampleId        String                   @id(map: "pk_transaksi_penjualan_2711f8e1") @map("transaksi_sample_id")
+  transaksiSampleId        String                   @id @map("transaksi_sample_id")
   koperasiRef              String                   @map("koperasi_ref")
-  namaPelanggan            String?                  @map("nama_pelanggan")
-  tanggalDibuat            DateTime?                @map("tanggal_dibuat") @db.Timestamp(6)
-  totalPembayaran          Decimal?                 @map("total_pembayaran") @db.Decimal
-  statusTransaksi          String?                  @map("status_transaksi")
+  dibuatPada               DateTime?                @map("dibuat_pada")
+  diperbaruiPada           DateTime?                @map("diperbarui_pada")
   metodePembayaran         String?                  @map("metode_pembayaran")
-  dibuatPada               DateTime?                @map("dibuat_pada") @db.Timestamp(6)
-  diperbaruiPada           DateTime?                @map("diperbarui_pada") @db.Timestamp(6)
+  namaPelanggan            String?                  @map("nama_pelanggan")
+  statusTransaksi          String?                  @map("status_transaksi")
+  tanggalDibuat            DateTime?                @map("tanggal_dibuat")
+  totalPembayaran          Decimal?                 @map("total_pembayaran")
   barangKeluarProduks      BarangKeluarProduk[]     @relation("BarangKeluarProduk_TransaksiPenjualan_transaksiSampleId")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("TransaksiPenjualan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_transaksi_penjualan_koperasi_ref_f99204f5")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("TransaksiPenjualan_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], map: "fk_transaksi_penjualan_koperasi_ref_f99204f5")
 
   @@map("transaksi_penjualan")
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+model SELECT__akun_bank_koperasi__AS_table_name__to_jsonb_t__AS_data_ {
+  table_name String?
+  data       Json?
+
+  @@map("SELECT 'akun_bank_koperasi' AS table_name, to_jsonb(t) AS data ")
+  @@ignore
+}
+
+model audit_log_koperasi {
+  audit_ref    String   @id
+  koperasi_ref String
+  actor_type   String?
+  actor_ref    String?
+  nomor_hp     String?
+  action       String
+  table_name   String?
+  record_ref   String?
+  old_data     Json?
+  new_data     Json?
+  dibuat_pada  DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([koperasi_ref, dibuat_pada(sort: Desc)], map: "idx_audit_log_koperasi_time")
+}
+
+model identitas_whatsapp {
+  identitas_ref   String   @id
+  koperasi_ref    String
+  actor_type      String
+  actor_ref       String?
+  nama            String?
+  nomor_hp        String   @unique
+  role            String   @default("VIEWER")
+  can_read        Boolean  @default(true)
+  can_write       Boolean  @default(false)
+  status          String   @default("AKTIF")
+  dibuat_pada     DateTime @default(now()) @db.Timestamp(6)
+  diperbarui_pada DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([koperasi_ref], map: "idx_identitas_whatsapp_koperasi")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model kopdesaloop_anggota_kontak {
+  anggota_ref      String          @id
+  whatsapp         String?         @unique
+  point            Int?            @default(0)
+  dibuat_pada      DateTime?       @default(now()) @db.Timestamp(6)
+  anggota_koperasi AnggotaKoperasi @relation(fields: [anggota_ref], references: [anggotaRef], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model kopdesaloop_app_user {
+  id                         String                   @id
+  email                      String                   @unique
+  password                   String
+  name                       String
+  koperasi_ref               String
+  dibuat_pada                DateTime?                @default(now()) @db.Timestamp(6)
+  referensi_koperasi_wilayah ReferensiKoperasiWilayah @relation(fields: [koperasi_ref], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model ledger_poin_koperasi {
+  ledger_ref       String   @id
+  koperasi_ref     String
+  identitas_ref    String?
+  actor_ref        String?
+  kode_aktivitas   String
+  poin             Int
+  referensi_record String?
+  keterangan       String?
+  dibuat_pada      DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([koperasi_ref, actor_ref, dibuat_pada(sort: Desc)], map: "idx_ledger_poin_actor")
+}
+
+model log_percakapan_whatsapp {
+  log_ref      String   @id
+  koperasi_ref String?
+  nomor_hp     String
+  actor_ref    String?
+  pesan        String?
+  jawaban      String?
+  intent       String?
+  dibuat_pada  DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([nomor_hp, dibuat_pada(sort: Desc)], map: "idx_log_percakapan_whatsapp_time")
 }

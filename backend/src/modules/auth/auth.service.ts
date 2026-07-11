@@ -1,31 +1,28 @@
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { randomUUID } from "crypto";
 import prismaClient from "../../config/prisma";
 const prisma = prismaClient as any;
 
+// Login pengurus dashboard. Kredensial disimpan di tabel app_user
+// (bukan di shared DB PengurusKoperasi, karena tabel resmi itu tidak
+// punya kolom password).
 export async function login(email: string, password: string) {
-  // Attempt to find in PengurusKoperasi
-  const user = await prisma.pengurusKoperasi.findFirst({ where: { email } });
-  
-  // For demo/development: if user doesn't exist, allow a fallback admin login
-  if (!user && email !== "ketua@kopdesa.id") {
+  const appUser = await prisma.appUser.findUnique({ where: { email } });
+  if (!appUser) {
     throw new Error("Email atau password salah");
   }
 
-  if (password !== "password123") {
+  const valid = await bcrypt.compare(password, appUser.password);
+  if (!valid) {
     throw new Error("Email atau password salah");
-  }
-
-  let finalKoperasiRef = user?.koperasiRef;
-  if (!finalKoperasiRef) {
-    // Gunakan KOP-0941B0CD3749 (Koperasi yang terbukti memiliki data produk di DB asli)
-    finalKoperasiRef = "KOP-0941B0CD3749";
   }
 
   const token = jwt.sign(
-    { 
-      id: user ? user.pengurusRef : "ADMIN-001", 
-      koperasiRef: finalKoperasiRef, 
-      name: user ? user.nama : "Pak Hadi" 
+    {
+      id: appUser.id,
+      koperasiRef: appUser.koperasiRef,
+      name: appUser.name,
     },
     process.env.JWT_SECRET || "default_secret",
     { expiresIn: "7d" }
@@ -33,11 +30,40 @@ export async function login(email: string, password: string) {
 
   return {
     token,
-    user: { 
-      id: user ? user.pengurusRef : "ADMIN-001", 
-      name: user ? user.nama : "Pak Hadi", 
-      email: email, 
-      koperasiRef: finalKoperasiRef 
+    user: {
+      id: appUser.id,
+      name: appUser.name,
+      email: appUser.email,
+      koperasiRef: appUser.koperasiRef,
     },
   };
+}
+
+// Bikin akun pengurus baru. Dipakai baik oleh endpoint POST /register
+// maupun scripts/create-app-user.ts untuk setup akun pertama kali.
+export async function createAppUser(params: {
+  koperasiRef: string;
+  name: string;
+  email: string;
+  password: string;
+}) {
+  const existing = await prisma.appUser.findUnique({ where: { email: params.email } });
+  if (existing) {
+    throw new Error("Email sudah terdaftar");
+  }
+
+  const hashed = await bcrypt.hash(params.password, 10);
+  const created = await prisma.appUser.create({
+    data: {
+      id: randomUUID(),
+      email: params.email,
+      password: hashed,
+      name: params.name,
+      koperasiRef: params.koperasiRef,
+    },
+  });
+
+  // Jangan pernah kembalikan hash password ke caller/response.
+  const { password, ...safeUser } = created;
+  return safeUser;
 }

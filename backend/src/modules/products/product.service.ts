@@ -8,7 +8,7 @@ import prismaClient from '../../config/prisma'
 const prisma = prismaClient as any
 
 interface CreateProductInput {
-  produkSampleId: string
+  produkSampleId?: string
   koperasiRef: string
   namaProduk?: string
   kodeBarcode?: string
@@ -55,6 +55,10 @@ export const produkService = {
   },
 
   async create(data: CreateProductInput) {
+    if (!data.produkSampleId) {
+      // Generate unique product ID if not provided (especially from WhatsApp)
+      data.produkSampleId = `PROD-${Math.random().toString(36).substring(2, 10).toUpperCase()}`
+    }
     return prisma.produkKoperasi.create({ data })
   },
 

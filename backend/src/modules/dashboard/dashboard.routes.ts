@@ -7,12 +7,11 @@ const router = Router();
 router.get("/", requireAuth, async (req: AuthedRequest, res) => {
   const koperasiRef = req.user!.koperasiRef;
   try {
-    const [summary, recentTransactions, lowStock, recentActivity] = await Promise.all([
-      getSummary(koperasiRef),
-      getRecentTransactions(koperasiRef),
-      getLowStock(koperasiRef),
-      getRecentActivity(koperasiRef),
-    ]);
+    const summary = await getSummary(koperasiRef);
+    const recentTransactions = await getRecentTransactions(koperasiRef);
+    const lowStock = await getLowStock(koperasiRef);
+    const recentActivity = await getRecentActivity(koperasiRef);
+    
     res.json({ ...summary, recentTransactions, lowStock, recentActivity });
   } catch (e: any) {
     console.error(e);
