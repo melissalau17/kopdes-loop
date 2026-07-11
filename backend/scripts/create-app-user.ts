@@ -13,13 +13,30 @@ const prisma = prismaClient as any;
 
 async function main() {
   // Fetch ONE existing koperasi to tie our new appUser to
-  const wilayah = await prisma.referensiKoperasiWilayah.findFirst();
+  let wilayah = await prisma.referensiKoperasiWilayah.findFirst();
 
   if (!wilayah) {
-    throw new Error(
-      `Tidak ada data sama sekali di tabel referensi_koperasi_wilayah. ` +
-      `Pastikan Anda sudah me-migrate data referensi koperasi terlebih dahulu.`
-    );
+    console.log("⚠️ Database kosong. Membuat data referensi koperasi dummy...");
+    
+    // Create dummy referensi wilayah first to satisfy FK constraint
+    const dummyKodeWilayah = "32.01.01.2001";
+    await prisma.referensiWilayah.upsert({
+      where: { kodeWilayah: dummyKodeWilayah },
+      update: {},
+      create: {
+        kodeWilayah: dummyKodeWilayah,
+        kabKota: "Kabupaten Demo",
+        desaKelurahan: "Desa Demo",
+      }
+    });
+
+    const dummyRef = "KOP-DEMO-" + randomUUID().substring(0, 8);
+    wilayah = await prisma.referensiKoperasiWilayah.create({
+      data: {
+        koperasiRef: dummyRef,
+        kodeWilayah: dummyKodeWilayah, 
+      }
+    });
   }
 
   const koperasiRef = wilayah.koperasiRef;
