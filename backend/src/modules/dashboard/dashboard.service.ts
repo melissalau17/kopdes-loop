@@ -9,27 +9,17 @@ const startOfMonth = () => {
 
 // ── Ringkasan (sudah ada dari sebelumnya, tidak diubah) ──
 export async function getSummary(koperasiRef: string) {
-  const [
-    anggotaCount,
-    produkCount,
-    asetCount,
-    gudangStok,
-    transaksiBulanIni,
-    simpananAggregate,
-    modalAggregate,
-  ] = await Promise.all([
-    prisma.anggotaKoperasi.count({ where: { koperasiRef } }),
-    prisma.produkKoperasi.count({ where: { koperasiRef } }),
-    prisma.asetKoperasi.count({ where: { koperasiRef } }),
-    prisma.inventarisProduk.aggregate({ where: { koperasiRef }, _sum: { stok: true } }),
-    prisma.transaksiPenjualan.aggregate({
-      where: { koperasiRef, tanggalDibuat: { gte: startOfMonth() } },
-      _sum: { totalPembayaran: true },
-      _count: true,
-    }),
-    prisma.simpananAnggota.aggregate({ where: { koperasiRef }, _sum: { jumlahSimpanan: true } }),
-    prisma.modalKoperasi.aggregate({ where: { koperasiRef }, _sum: { jumlah: true } }),
-  ]);
+  const anggotaCount = await prisma.anggotaKoperasi.count({ where: { koperasiRef } });
+  const produkCount = await prisma.produkKoperasi.count({ where: { koperasiRef } });
+  const asetCount = await prisma.asetKoperasi.count({ where: { koperasiRef } });
+  const gudangStok = await prisma.inventarisProduk.aggregate({ where: { koperasiRef }, _sum: { stok: true } });
+  const transaksiBulanIni = await prisma.transaksiPenjualan.aggregate({
+    where: { koperasiRef, tanggalDibuat: { gte: startOfMonth() } },
+    _sum: { totalPembayaran: true },
+    _count: true,
+  });
+  const simpananAggregate = await prisma.simpananAnggota.aggregate({ where: { koperasiRef }, _sum: { jumlahSimpanan: true } });
+  const modalAggregate = await prisma.modalKoperasi.aggregate({ where: { koperasiRef }, _sum: { jumlah: true } });
 
   return {
     koperasiRef,

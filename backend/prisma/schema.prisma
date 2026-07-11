@@ -33,7 +33,7 @@ model AnggotaKoperasi {
   statusAkun               String?                  @map("status_akun")
   pekerjaan                String?
   referensiWilayah         ReferensiWilayah?        @relation("AnggotaKoperasi_ReferensiWilayah_kodeWilayah", fields: [kodeWilayah], references: [kodeWilayah], onDelete: NoAction, onUpdate: NoAction, map: "fk_anggota_koperasi_kode_wilayah_96a41cef")
-  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AnggotaKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_anggota_koperasi_koperasi_ref_b8176ae0")
+  referensiKoperasiWilayah ReferensiKoperasiWilayah @relation("AnggotaKoperasi_ReferensiKoperasiWilayah_koperasiRef", fields: [koperasiRef], references: [koperasiRef], onDelete: NoAction, onUpdate: NoAction, map: "fk_anggota_koperasi_koperasi_ref_62145b4c")
   simpananAnggotas         SimpananAnggota[]        @relation("SimpananAnggota_AnggotaKoperasi_anggotaRef")
 
   @@map("anggota_koperasi")

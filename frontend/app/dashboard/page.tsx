@@ -460,21 +460,22 @@ export default function DashboardPage() {
                     KopDesa Loop kini terhubung dengan Hermes AI. Kelola inventaris, catat transaksi, dan dapatkan laporan harian langsung dari WhatsApp Anda tanpa membuka aplikasi.
                   </p>
                 </div>
-                <button 
+                <Link
+                  href="/panduan"
                   style={{ 
                     background: "white", 
                     color: "#128C7E", 
-                    border: "none", 
+                    textDecoration: "none",
                     padding: "0.625rem 1.25rem", 
                     borderRadius: 9999,
                     fontWeight: 700,
                     fontSize: "0.875rem",
-                    cursor: "pointer",
-                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)"
+                    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+                    display: "inline-block"
                   }}
                 >
                   Lihat Panduan
-                </button>
+                </Link>
               </div>
 
               {/* Stat cards */}

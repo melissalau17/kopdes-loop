@@ -22,8 +22,8 @@ export async function listKeluarHandler(req: Request, res: Response) {
 
 export async function createMasukHandler(req: Request, res: Response) {
   const body = req.body ?? {};
-  if (!body.barangMasukRef || !body.produkSampleId || !body.koperasiRef || !body.jumlahMasuk) {
-    throw new ApiError(400, "barangMasukRef, produkSampleId, koperasiRef and jumlahMasuk are required");
+  if (!body.produkSampleId || !body.koperasiRef || !body.jumlahMasuk) {
+    throw new ApiError(400, "produkSampleId, koperasiRef and jumlahMasuk are required");
   }
   const created = await inventoryService.recordBarangMasuk(body);
   res.status(201).json(created);

@@ -16,8 +16,8 @@ export async function getHandler(req: Request, res: Response) {
 export async function createHandler(req: Request, res: Response) {
   const { transaksiSampleId, koperasiRef, namaPelanggan, metodePembayaran, items } = req.body ?? {};
 
-  if (!transaksiSampleId || !koperasiRef || !Array.isArray(items) || items.length === 0) {
-    throw new ApiError(400, "transaksiSampleId, koperasiRef and a non-empty items[] are required");
+  if (!koperasiRef || !Array.isArray(items) || items.length === 0) {
+    throw new ApiError(400, "koperasiRef and a non-empty items[] are required");
   }
 
   const created = await transactionsService.createTransaksi({

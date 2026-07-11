@@ -18,7 +18,15 @@ export default function ProductsPage() {
 
   function load() {
     apiFetch("/products")
-      .then(setProducts)
+      .then((res) => {
+        if (res.success) {
+          setProducts(res.data);
+        } else if (Array.isArray(res)) {
+          setProducts(res);
+        } else {
+          setProducts([]);
+        }
+      })
       .catch((e) => setError(e.message));
   }
 

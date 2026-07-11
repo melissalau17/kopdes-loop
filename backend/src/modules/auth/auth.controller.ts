@@ -3,11 +3,8 @@ import * as authService from "./auth.service";
 import { ApiError } from "../../middlewares/error.middleware";
 
 export async function registerHandler(req: Request, res: Response) {
-  const { email, password, name, koperasiRef } = req.body ?? {};
-  if (!email || !password || !name || !koperasiRef) throw new ApiError(400, "Missing required fields");
-
-  const data = await authService.createAppUser({ email, password, name, koperasiRef });
-  res.status(201).json(data);
+  // Registration disabled — shared DB does not allow creating custom user tables.
+  res.status(501).json({ error: "Registration is not available in this hackathon environment" });
 }
 
 export async function loginHandler(req: Request, res: Response) {
