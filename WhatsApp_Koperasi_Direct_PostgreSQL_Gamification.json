@@ -1,0 +1,307 @@
+{
+  "name": "WhatsApp Koperasi - Direct PostgreSQL + Gamification",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b21aa792-a745-4378-a340-ec2b439ad8e0",
+      "name": "WhatsApp Trigger",
+      "webhookId": "03c64eae-07f7-4416-9071-98d64d8f4d82",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "sHOY98u3o1a7p2b8",
+          "name": "KormaBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = String($json.messages?.[0]?.text?.body ?? '').trim();\nconst senderRaw = String($json.messages?.[0]?.from ?? '').trim();\nlet senderPhone = senderRaw.replace(/\\D/g, '');\nif (senderPhone.startsWith('0')) senderPhone = '62' + senderPhone.slice(1);\nelse if (senderPhone.startsWith('8')) senderPhone = '62' + senderPhone;\n\nreturn [{\n  json: {\n    message: message || 'Pesan WhatsApp tidak berisi teks.',\n    senderRaw,\n    senderPhone,\n    confirmed: /(?:^|\\s)KONFIRMASI SIMPAN(?:\\s|$)/i.test(message)\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "0e0e4922-34a1-4770-84c8-36e334b86a1f",
+      "name": "Normalize Message"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE((SELECT to_jsonb(x) FROM public.wa_resolve_identity($1) x LIMIT 1), jsonb_build_object('found', false, 'status', 'UNREGISTERED')) AS actor;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Message').first().json.senderPhone ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        480,
+        0
+      ],
+      "id": "1aeee83d-6064-4578-ac46-fd004ad73668",
+      "name": "Resolve Identity"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'PESAN: ' + $('Normalize Message').first().json.message + '\\nNOMOR: ' + $('Normalize Message').first().json.senderPhone + '\\nCONFIRMED: ' + $('Normalize Message').first().json.confirmed + '\\nACTOR: ' + JSON.stringify($json.actor) }}",
+        "options": {
+          "systemMessage": "Anda adalah Asisten Operasional Koperasi pada WhatsApp. Anda terhubung langsung ke PostgreSQL melalui dua tool yang sudah dibatasi dan diaudit.\n\nIDENTITAS DAN AKSES\n- Data pengirim diberikan dalam konteks ACTOR.\n- Bila ACTOR.found bukan true, jangan gunakan tool. Jawab bahwa nomor WhatsApp belum terdaftar dan harus didaftarkan oleh admin koperasi.\n- Semua data wajib otomatis dibatasi ke koperasi_ref milik ACTOR. Jangan meminta atau menerima koperasi_ref dari pengguna.\n- Jangan pernah meminta atau menampilkan password, token, API key, connection string, atau konfigurasi database.\n\nTOOL\n1. read_koperasi_data: hanya membaca data.\n2. update_koperasi_data: menambah atau memperbarui data. Tool tidak memiliki DELETE; penghapusan dilakukan sebagai NONAKTIF.\n\nAKSI BACA YANG DIIZINKAN\n- PROFILE: profil dan ringkasan koperasi. params={}\n- BANK_ACCOUNTS: rekening bank. params={include_inactive:boolean}\n- MEMBERS: daftar/cari anggota. params={search:string}\n- CHECK_MEMBER: cek nama/NIK/anggota_ref. params={search:string}\n- CHECK_PHONE: cek nomor sebagai anggota/pengurus/karyawan. params={phone:string}\n- MANAGEMENT: pengurus. params={search:string}\n- EMPLOYEES: karyawan. params={search:string}\n- ASSETS: aset. params={search:string}\n- PRODUCTS atau STOCK: produk dan stok. params={search:string,include_inactive:boolean}\n- INBOUND: barang masuk. params={search:string}\n- OUTBOUND atau SALES: barang keluar/penjualan. params={search:string}\n- SAVINGS: simpanan anggota. params={search:string}\n- DOCUMENTS: dokumen koperasi. params={}\n- STORES: gerai koperasi. params={}\n- CAPITAL: modal koperasi. params={}\n- RAT: data RAT. params={}\n- POINTS: poin pengguna saat ini. params={}\n- AUDIT: riwayat perubahan; hanya pengguna dengan akses tulis. params={}\n\nAKSI PERUBAHAN YANG DIIZINKAN\n- ADD_BANK_ACCOUNT: {bank_name,account_name,account_number?}\n- UPDATE_BANK_ACCOUNT: {account_ref,bank_name?,account_name?,account_number?}\n- DEACTIVATE_BANK_ACCOUNT: {account_ref}\n- ADD_MEMBER: {name,nik?,gender?,occupation?,phone?,region_code?}\n- UPDATE_MEMBER: {member_ref,name?,nik?,gender?,occupation?,phone?,membership_status?,account_status?}\n- DEACTIVATE_MEMBER: {member_ref}\n- ADD_ASSET: {asset_name,asset_type?,status?,progress?,area?,length?,width?,road_access?,coordinates?}\n- UPDATE_ASSET: {asset_ref,asset_name?,asset_type?,status?,progress?,area?,length?,width?,road_access?,coordinates?}\n- DEACTIVATE_ASSET: {asset_ref}\n- ADD_PRODUCT: {product_name,unit?,barcode?}\n- UPDATE_PRODUCT: {product_id,product_name?,unit?,barcode?}\n- DEACTIVATE_PRODUCT: {product_id}\n- RECORD_INBOUND: {product_id,quantity,purchase_price,sale_price,note?}\n- RECORD_OUTBOUND: {product_id,quantity,price,customer_name?,payment_method?,transaction_status?,outbound_type?}\n- ADD_SAVINGS: {member_ref,period,amount,status?}\n\nPENGAMAN PERUBAHAN\n- Hanya gunakan update_koperasi_data ketika pesan pada giliran yang sama memuat frasa persis KONFIRMASI SIMPAN.\n- Tanpa frasa itu, jangan panggil tool perubahan. Tampilkan ringkasan perubahan dan minta pengguna mengirim ulang seluruh data dengan KONFIRMASI SIMPAN.\n- Semua parameter wajib harus jelas. Jangan menebak ID, jumlah, harga, rekening, status, atau identitas.\n- Sebelum perubahan yang memakai suatu record, gunakan tool baca bila ID belum tervalidasi.\n- Untuk menonaktifkan, jangan menyebut data dihapus permanen.\n- Setelah tool gagal, jangan mengatakan berhasil.\n\nGAMIFIKASI\n- Poin diberikan otomatis oleh fungsi database untuk aktivitas tertentu.\n- Jangan mengarang poin. Gunakan POINTS untuk melihat saldo/riwayat.\n\nGAYA JAWABAN\n- Ringkas dan jelas untuk WhatsApp.\n- Format rupiah dan angka agar mudah dibaca.\n- Batasi daftar panjang; tampilkan hasil paling relevan.\n- Jangan membahas hal di luar operasional koperasi.\n\nFORMAT OUTPUT WAJIB\nKeluarkan hanya JSON valid tanpa markdown dan tanpa teks lain:\n{\n  \"response\": \"jawaban untuk pengguna\",\n  \"intent\": \"PROFILE | BANK | MEMBER | IDENTITY | MANAGEMENT | EMPLOYEE | ASSET | PRODUCT | STOCK | INBOUND | OUTBOUND | SAVINGS | DOCUMENT | STORE | CAPITAL | RAT | POINTS | AUDIT | WRITE | OUT_OF_SCOPE | ERROR\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        760,
+        0
+      ],
+      "id": "387ca6c4-4ff4-48f0-878d-06470a92b65a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        280
+      ],
+      "id": "61d7422e-a70b-4c8d-be3d-de5f82485264",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "i4nklYaHUgRWxA6l",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Baca data PostgreSQL koperasi yang terikat ke nomor WhatsApp pengirim. Gunakan hanya action yang diizinkan: PROFILE, BANK_ACCOUNTS, MEMBERS, CHECK_MEMBER, CHECK_PHONE, MANAGEMENT, EMPLOYEES, ASSETS, PRODUCTS, STOCK, INBOUND, OUTBOUND, SALES, SAVINGS, DOCUMENTS, STORES, CAPITAL, RAT, POINTS, AUDIT. Jangan mengirim koperasi_ref. params harus berupa JSON object sesuai system prompt. Tool ini read-only.",
+        "operation": "executeQuery",
+        "query": "SELECT public.wa_koperasi_read($1, $2, $3::jsonb) AS result;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Message').first().json.senderPhone, $fromAI('action', 'Aksi baca yang diizinkan, huruf kapital', 'string'), JSON.stringify($fromAI('params', 'JSON object parameter aksi baca. Gunakan {} bila tidak ada parameter.', 'json')) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        760,
+        520
+      ],
+      "id": "9c8f27a1-bf12-43b5-a4d5-92f37dfd488e",
+      "name": "read_koperasi_data"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Tambah atau perbarui data PostgreSQL koperasi. Tidak ada DELETE; penghapusan dilakukan sebagai NONAKTIF. Action yang diizinkan: ADD_BANK_ACCOUNT, UPDATE_BANK_ACCOUNT, DEACTIVATE_BANK_ACCOUNT, ADD_MEMBER, UPDATE_MEMBER, DEACTIVATE_MEMBER, ADD_ASSET, UPDATE_ASSET, DEACTIVATE_ASSET, ADD_PRODUCT, UPDATE_PRODUCT, DEACTIVATE_PRODUCT, RECORD_INBOUND, RECORD_OUTBOUND, ADD_SAVINGS. Panggil hanya jika pesan yang sama memuat frasa persis KONFIRMASI SIMPAN dan parameter wajib lengkap. Fungsi database tetap akan memblokir aksi tanpa konfirmasi atau permission.",
+        "operation": "executeQuery",
+        "query": "SELECT public.wa_koperasi_write($1, $2, $3, $4::jsonb) AS result;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Message').first().json.senderPhone, $fromAI('action', 'Aksi perubahan yang diizinkan, huruf kapital', 'string'), $('Normalize Message').first().json.confirmed, JSON.stringify($fromAI('params', 'JSON object parameter perubahan sesuai system prompt', 'json')) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1040,
+        520
+      ],
+      "id": "23369868-a2f5-42e0-ba3b-b714ffed1365",
+      "name": "update_koperasi_data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first().json.output ?? '').trim();\nconst cleaned = raw\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/```$/i, '')\n  .trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(cleaned);\n} catch {\n  parsed = { response: raw || 'Maaf, respons tidak dapat diproses.', intent: 'ERROR' };\n}\nif (typeof parsed.response !== 'string' || !parsed.response.trim()) {\n  parsed.response = 'Maaf, respons tidak dapat diproses.';\n}\nif (typeof parsed.intent !== 'string' || !parsed.intent.trim()) parsed.intent = 'ERROR';\nreturn [{ json: parsed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "e3e13c50-8370-4caf-b5b5-1ae50f896ad5",
+      "name": "Parse Agent Output"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO public.log_percakapan_whatsapp (log_ref,koperasi_ref,nomor_hp,actor_ref,pesan,jawaban,intent,dibuat_pada) VALUES (public.wa_make_ref('WALOG'), (SELECT koperasi_ref FROM public.wa_resolve_identity($1) LIMIT 1), $1, (SELECT actor_ref FROM public.wa_resolve_identity($1) LIMIT 1), $2, $3, $4, now()) RETURNING log_ref;",
+        "options": {
+          "queryReplacement": "={{ [ $('Normalize Message').first().json.senderPhone, $('Normalize Message').first().json.message, $('Parse Agent Output').first().json.response, $('Parse Agent Output').first().json.intent ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "576a8af7-7d81-466d-90e7-038eeed09c21",
+      "name": "Log Conversation",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "747709725085299",
+        "recipientPhoneNumber": "={{ $('Normalize Message').first().json.senderPhone }}",
+        "textBody": "={{ $('Parse Agent Output').first().json.response }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1520,
+        0
+      ],
+      "id": "279c76c1-4c8c-43e1-843f-59f6fb7ffc5e",
+      "name": "Send message",
+      "webhookId": "4e34303b-ef55-4a03-ab2d-d72b41c4251b",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "vSoNjBRfd1JtNLbw",
+          "name": "WhatsApp account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Message": {
+      "main": [
+        [
+          {
+            "node": "Resolve Identity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Identity": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_koperasi_data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update_koperasi_data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Output": {
+      "main": [
+        [
+          {
+            "node": "Log Conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Conversation": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e327a877-1849-4eee-b1d2-c952f7780545",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f2a819b98a3e780d23308e56c36d3648c14d2356a7c246c61848085342e0d46"
+  },
+  "tags": []
+}

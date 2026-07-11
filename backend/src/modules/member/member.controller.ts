@@ -42,18 +42,7 @@ export const memberController = {
       res.status(500).json({ success: false, message: 'Gagal mencari member' })
     }
   },
-
-  async transactions(req: Request, res: Response) {
-    try {
-      const { id } = req.params
-      const data = await memberService.getTransactions(id)
-      res.json({ success: true, data })
-    } catch (err) {
-      console.error(err)
-      res.status(500).json({ success: false, message: 'Gagal mengambil riwayat transaksi member' })
-    }
-  },
-
+  
   async create(req: Request, res: Response) {
     try {
       const data = await memberService.create(req.body)
