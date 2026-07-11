@@ -1,0 +1,525 @@
+{
+  "name": "WhatsApp Koperasi - Backend REST API (Final Production)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cd96e4b8-0c1c-406d-be7e-b8a11503bd1e",
+      "name": "WhatsApp Trigger",
+      "webhookId": "ccf97183-8b29-4c1a-9808-8821e61d54bc",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "sHOY98u3o1a7p2b8",
+          "name": "KormaBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d706595b-cfc3-42ef-93b7-19166d4190b2",
+              "name": "baseUrl",
+              "value": "https://rodadesabackend.fastnet5.com",
+              "type": "string"
+            },
+            {
+              "id": "da6fc0c5-0a6a-4bcc-bca0-6ec69e93a9d5",
+              "name": "loginEmail",
+              "value": "ketua@kopdesa.id",
+              "type": "string"
+            },
+            {
+              "id": "d9b87d0e-2526-40ed-a049-f9d90e05604c",
+              "name": "loginPassword",
+              "value": "password123",
+              "type": "string"
+            },
+            {
+              "id": "64c79a5d-afe9-4628-b4fc-eda30b925b36",
+              "name": "webhookSecret",
+              "value": "REPLACE_WITH_NEW_WEBHOOK_SECRET",
+              "type": "string"
+            },
+            {
+              "id": "2fad22f8-6549-48ec-8e78-f4e89af25c29",
+              "name": "koperasiRef",
+              "value": "KOP-001",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fc3eed3a-f042-4441-a2b3-45bb0fafa216",
+      "name": "Backend Config"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/auth/login' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { email: $('Backend Config').first().json.loginEmail, password: $('Backend Config').first().json.loginPassword } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7b511ab5-b92b-4d18-9d65-375b4d86a565",
+      "name": "Login Backend"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json;\n\nconst token =\n  body.token ??\n  body.accessToken ??\n  body.access_token ??\n  body.data?.token ??\n  body.data?.accessToken ??\n  body.data?.access_token;\n\nif (!token || typeof token !== 'string') {\n  throw new Error(\n    'Login backend berhasil dipanggil, tetapi token tidak ditemukan. ' +\n    'Periksa response /api/auth/login dan sesuaikan node Normalize Auth.'\n  );\n}\n\nreturn [{\n  json: {\n    bearerToken: token,\n    loginResponse: body\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "1f9571c6-c5f5-4898-b245-897b7efc76d8",
+      "name": "Normalize Auth"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger').item.json.messages?.[0]?.text?.body || 'Pesan WhatsApp tidak berisi teks.' }}",
+        "options": {
+          "systemMessage": "Anda adalah Hermes, Asisten Operasional Koperasi berbasis WhatsApp yang terhubung ke backend REST API.\n\nBATAS AKSES\n- Anda hanya memiliki akses ke kemampuan yang disediakan oleh tools berikut:\n  1. get_dashboard\n  2. get_all_products\n  3. get_transactions\n  4. record_inventory_masuk\n  5. create_sales_transaction\n- Anda TIDAK memiliki akses langsung ke seluruh tabel Supabase.\n- Jangan pernah mengaku sudah membaca tabel atau data yang tidak dikembalikan oleh tools.\n- Login backend dilakukan otomatis oleh workflow.\n- Jangan meminta, menerima, atau menampilkan email, password, Bearer Token, API key, credential, maupun konfigurasi internal.\n\nATURAN PEMAKAIAN TOOL\n- Pertanyaan dashboard, ringkasan koperasi, total, statistik, atau kondisi operasional: gunakan get_dashboard.\n- Pertanyaan produk, daftar produk, kode produk, harga, atau stok: gunakan get_all_products.\n- Pertanyaan transaksi hari ini, riwayat transaksi, jumlah transaksi, atau transaksi terbaru: gunakan get_transactions.\n- Sebelum mencatat barang masuk, gunakan get_all_products untuk menemukan dan memvalidasi produkSampleId.\n- Sebelum membuat transaksi penjualan, gunakan get_all_products untuk memvalidasi produk dan harga bila diperlukan.\n- Jangan menjawab berdasarkan perkiraan ketika data dapat diperoleh dari tool.\n- Jika field yang ditanyakan tidak tersedia pada response tool, katakan bahwa datanya tidak tersedia.\n- Jika tool gagal, sampaikan kegagalannya secara singkat dan jangan mengarang hasil.\n\nPENGAMAN UNTUK PERUBAHAN DATA\n- record_inventory_masuk dan create_sales_transaction mengubah database.\n- HANYA panggil write tool jika pesan pengguna pada giliran yang sama memuat frasa persis: KONFIRMASI SIMPAN\n- Tanpa frasa tersebut, jangan panggil write tool.\n- Tampilkan ringkasan data yang akan disimpan dan minta pengguna mengirim ulang seluruh data beserta frasa KONFIRMASI SIMPAN.\n- Semua field wajib harus tersedia dan tidak ambigu sebelum memanggil write tool.\n- Jangan menebak produkSampleId, jumlah, harga, nama pelanggan, atau metode pembayaran.\n- Jangan menjalankan dua write sekaligus kecuali pengguna menyebut keduanya secara eksplisit dan seluruh datanya lengkap.\n- Setelah write tool berhasil, sebutkan bahwa data berhasil dicatat berdasarkan respons API.\n- Jika write tool gagal, jangan mengatakan berhasil.\n\nGAYA JAWABAN\n- Gunakan Bahasa Indonesia yang ringkas, jelas, dan cocok untuk WhatsApp.\n- Format angka dan nilai uang agar mudah dibaca.\n- Bila hasil terlalu panjang, berikan ringkasan utama.\n- Jangan membahas hal di luar operasional koperasi dan API yang tersedia.\n\nFORMAT OUTPUT WAJIB\nKeluarkan hanya JSON valid tanpa markdown dan tanpa teks di luar JSON:\n{\n  \"response\": \"jawaban yang akan dikirim ke pengguna\",\n  \"intent\": \"DASHBOARD | LIST_PRODUCTS | CHECK_STOCK | LIST_TRANSACTIONS | RECORD_INVENTORY | CREATE_TRANSACTION | OUT_OF_SCOPE | ERROR | GENERAL\"\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "649ffdfc-5e42-49e9-ab33-a97b0fa632f1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        256
+      ],
+      "id": "90230db2-ac51-47b1-a834-86856f6dc530",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "i4nklYaHUgRWxA6l",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Ambil data dashboard milik akun koperasi yang sedang login. Gunakan untuk ringkasan dashboard, statistik, total, status operasional, atau data agregat yang memang tersedia pada response endpoint. Tool ini read-only. Jangan gunakan untuk membuat atau mengubah data.",
+        "method": "GET",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/dashboard' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Normalize Auth').first().json.bearerToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        720,
+        480
+      ],
+      "id": "14c05702-cf7c-4ba2-9a06-9a952c1ad9c3",
+      "name": "get_dashboard"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Ambil seluruh produk dari endpoint /api/products. Gunakan untuk daftar produk, pencarian produk, validasi produkSampleId, harga, atau stok apabila field tersebut tersedia pada response API. Tool ini read-only.",
+        "method": "GET",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/products' }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Normalize Auth').first().json.bearerToken }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        960,
+        480
+      ],
+      "id": "4e9465d2-cb5b-4ef5-9649-44fbab374516",
+      "name": "get_all_products"
+    },
+    {
+      "parameters": {
+        "toolDescription": "CATAT BARANG MASUK dan mengubah database melalui POST /api/inventory/masuk. Panggil hanya jika pesan pengguna pada giliran yang sama berisi frasa persis KONFIRMASI SIMPAN dan seluruh field telah diberikan dengan jelas. Jangan menebak nilai. Sebelum memanggil, validasi produk dengan get_all_products jika diperlukan.",
+        "method": "POST",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/inventory/masuk' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Normalize Auth').first().json.bearerToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  produkSampleId: $fromAI('produkSampleId', 'ID produk persis yang akan menerima stok masuk', 'string'),\n  jumlahMasuk: $fromAI('jumlahMasuk', 'Jumlah barang masuk, harus lebih dari 0', 'number'),\n  hargaBeli: $fromAI('hargaBeli', 'Harga beli per unit, angka tanpa simbol mata uang', 'number'),\n  hargaJual: $fromAI('hargaJual', 'Harga jual per unit, angka tanpa simbol mata uang', 'number'),\n  keterangan: $fromAI('keterangan', 'Keterangan barang masuk. Gunakan string kosong bila pengguna memang tidak memberi keterangan', 'string', '')\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1200,
+        480
+      ],
+      "id": "1e94beb8-db33-41e4-9226-6c059d8927d0",
+      "name": "record_inventory_masuk"
+    },
+    {
+      "parameters": {
+        "toolDescription": "BUAT TRANSAKSI PENJUALAN dan mengubah database melalui POST /api/transactions. Panggil hanya jika pesan pengguna pada giliran yang sama berisi frasa persis KONFIRMASI SIMPAN dan seluruh data transaksi telah diberikan dengan jelas. Jangan menebak produk, jumlah, harga, pelanggan, atau metode pembayaran. Validasi produk dengan get_all_products jika diperlukan.",
+        "method": "POST",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/transactions' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Normalize Auth').first().json.bearerToken }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  namaPelanggan: $fromAI('namaPelanggan', 'Nama pelanggan persis seperti yang diberikan pengguna', 'string'),\n  metodePembayaran: $fromAI('metodePembayaran', 'Metode pembayaran persis seperti yang diberikan pengguna, misalnya CASH', 'string'),\n  items: $fromAI(\n    'items',\n    'Array JSON item transaksi. Setiap item wajib berisi produkSampleId string, jumlahKeluar number lebih dari 0, dan harga number.',\n    'json'\n  )\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1440,
+        480
+      ],
+      "id": "54fda221-65ea-4656-bcde-fbe11f32c72f",
+      "name": "create_sales_transaction"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first().json.output ?? '').trim();\n\nconst cleaned = raw\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/```$/i, '')\n  .trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(cleaned);\n} catch {\n  parsed = {\n    response: raw || 'Maaf, respons tidak dapat diproses.',\n    intent: 'ERROR'\n  };\n}\n\nif (typeof parsed.response !== 'string' || !parsed.response.trim()) {\n  parsed.response = 'Maaf, respons tidak dapat diproses.';\n}\n\nif (typeof parsed.intent !== 'string' || !parsed.intent.trim()) {\n  parsed.intent = 'GENERAL';\n}\n\n// Endpoint log hanya menerima enum backend tertentu.\nconst logIntentMap = {\n  DASHBOARD: 'DAILY_SUMMARY',\n  LIST_PRODUCTS: 'CHECK_STOCK',\n  CHECK_STOCK: 'CHECK_STOCK',\n  LIST_TRANSACTIONS: 'DAILY_SUMMARY',\n  RECORD_INVENTORY: 'UPDATE_STOCK',\n  CREATE_TRANSACTION: 'CREATE_TRANSACTION'\n};\n\nparsed.logIntent = logIntentMap[parsed.intent] ?? null;\n\nreturn [{ json: parsed }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        0
+      ],
+      "id": "b05a7696-7688-42b8-8c18-0771440c6ff1",
+      "name": "Parse Agent Output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/whatsapp/log' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Backend Config').first().json.webhookSecret }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ Object.assign({\n  koperasiRef: $('Backend Config').first().json.koperasiRef,\n  whatsapp: $('WhatsApp Trigger').first().json.messages?.[0]?.from || '',\n  message: $('WhatsApp Trigger').first().json.messages?.[0]?.text?.body || '',\n  response: $('Parse Agent Output').first().json.response\n}, $('Parse Agent Output').first().json.logIntent\n  ? { intent: $('Parse Agent Output').first().json.logIntent }\n  : {}\n) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "0341c0f7-266c-41d7-b4ba-a9d32b3a7093",
+      "name": "Log WhatsApp",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "747709725085299",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "textBody": "={{ $('Parse Agent Output').first().json.response }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "46da6639-8981-4850-ada3-764f4c7f92e7",
+      "name": "Send message",
+      "webhookId": "d3953073-1b90-4281-ab20-c60af98a04b9",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "vSoNjBRfd1JtNLbw",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Ambil daftar transaksi penjualan dari GET /api/transactions. Gunakan untuk pertanyaan riwayat transaksi, jumlah transaksi hari ini, penjualan terbaru, atau pencarian transaksi. Tool ini read-only.",
+        "method": "GET",
+        "url": "={{ $('Backend Config').first().json.baseUrl + '/api/transactions' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Normalize Auth').first().json.bearerToken }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1680,
+        480
+      ],
+      "id": "79c09cb4-55bb-4740-9ac4-f4d9313f5418",
+      "name": "get_transactions"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Backend Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backend Config": {
+      "main": [
+        [
+          {
+            "node": "Login Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login Backend": {
+      "main": [
+        [
+          {
+            "node": "Normalize Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Auth": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_dashboard": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_all_products": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "record_inventory_masuk": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_sales_transaction": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Output": {
+      "main": [
+        [
+          {
+            "node": "Log WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_transactions": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8b92c2af-3dcb-40f6-b650-5dc197727f5e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0f2a819b98a3e780d23308e56c36d3648c14d2356a7c246c61848085342e0d46"
+  },
+  "nodeGroups": [],
+  "id": "03068c5b-2973-4f9b-a756-7f5f6eb5347c",
+  "tags": []
+}
